@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f6b5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Alif">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<title>Alif</title>
+<style>
+@font-face{font-family:'Naskh';src:url(polices/NotoNaskhArabic.ttf) format('truetype');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Amiri';src:url(polices/Amiri-Regular.ttf) format('truetype');font-display:swap}
+:root{--g:#0f6b5a;--g2:#13836d;--gl:#e3f1ec;--gold:#d9a441;--goldl:#fbf0d9;--bg:#f8f4ec;--card:#fff;--ink:#1d2a26;--mut:#6b7a74;--ok:#2fa86a;--okl:#e2f5ea;--ko:#e0533d;--kol:#fde7e3;--line:#e8e1d3;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+[hidden]{display:none!important}
+.ar{font-family:'Naskh','Noto Naskh Arabic','Geeza Pro','Arabic Typesetting',serif;direction:rtl;unicode-bidi:isolate}
+.qr{font-family:'Amiri','Naskh','Geeza Pro',serif;direction:rtl;unicode-bidi:isolate}
+#app{display:flex;flex-direction:column;height:100%}
+header{padding:calc(var(--sat) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:var(--bg)}
+header h1{margin:0;font-size:22px;flex:1;display:flex;align-items:center;gap:8px}
+header h1 .logo{width:34px;height:34px;border-radius:10px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:24px;line-height:1}
+.pill{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-weight:700;font-size:14px}
+#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 24px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(var(--sab) + 6px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--mut);padding:4px 0;border-radius:12px}
+nav button b{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--g);font-weight:700}
+nav button.on b{filter:none;opacity:1}
+h2{font-size:20px;margin:14px 0 8px}
+h3{font-size:16px;margin:16px 0 6px;color:var(--g)}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--g);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 3px 0 #0a4c40;transition:transform .05s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a4c40}
+.btn.big{width:100%;padding:15px;font-size:17px}
+.btn.sec{background:var(--card);color:var(--g);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.gold{background:var(--gold);box-shadow:0 3px 0 #a87a26}
+.btn:disabled{background:#cfd6d3;box-shadow:none;color:#fff}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:96px;position:relative}
+.tile .ic{font-size:28px}
+.tile b{font-size:15px}
+.tile .mut{font-size:12px}
+.list .it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;width:100%;text-align:left}
+.list .it .ic{width:44px;height:44px;border-radius:12px;background:var(--gl);display:grid;place-items:center;font-size:22px;flex:none}
+.list .it .ic.ar{font-size:26px;color:var(--g)}
+.list .it .tx{flex:1;min-width:0}
+.list .it .tx b{display:block}
+.list .it .tx span{font-size:13px;color:var(--mut)}
+.stars{color:var(--gold);font-size:14px;white-space:nowrap;letter-spacing:1px}
+.stars i{color:#ddd;font-style:normal}
+.bar{height:10px;background:#e9e4d8;border-radius:9px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.chip{display:inline-flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:4px;min-width:64px}
+.chip .ar{font-size:30px;line-height:1.5}
+.chip small{font-size:12px;color:var(--mut)}
+.chip.on{background:var(--goldl);border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;direction:rtl;justify-content:flex-start}
+.chips .chip{direction:ltr}
+.lesson p{margin:8px 0}
+.lesson .rule{background:var(--goldl);border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px;margin:10px 0}
+.lesson .warn{background:var(--kol);border-left:4px solid var(--ko);padding:10px 12px;border-radius:10px;margin:10px 0}
+.hl{color:var(--ko);font-weight:700}
+.big-ar{font-size:44px;line-height:1.6}
+table.alpha{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+table.alpha th{font-size:12px;color:var(--mut);font-weight:600;padding:6px 2px;background:#f3eee3}
+table.alpha td{text-align:center;padding:2px;border-top:1px solid var(--line)}
+table.alpha td.ar{font-size:30px;line-height:1.55}
+table.alpha td.nm{font-size:13px;text-align:left;padding-left:6px;white-space:nowrap}
+table.alpha tr:active{background:var(--gl)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ko);vertical-align:middle}
+/* séance d'exercices */
+#session{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:20}
+#session .top{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 12px) 16px 8px}
+#session .top .bar{flex:1;height:14px}
+#session .x{font-size:26px;color:var(--mut);width:32px}
+#session .body{flex:1;overflow-y:auto;padding:8px 18px 20px;display:flex;flex-direction:column}
+#session .foot{padding:12px 16px calc(var(--sab) + 14px);border-top:1px solid var(--line);background:var(--bg)}
+#session .foot.ok{background:var(--okl);border-color:transparent}
+#session .foot.ko{background:var(--kol);border-color:transparent}
+.fb{margin-bottom:10px;font-weight:700;font-size:18px}
+.foot.ok .fb{color:#1d7a4a}.foot.ko .fb{color:#b5361f}
+.fb small{display:block;font-weight:500;font-size:14px;color:var(--ink);margin-top:2px}
+.prompt{font-size:19px;font-weight:700;margin:6px 0 12px}
+.qbig{text-align:center;margin:8px 0 16px;font-size:64px;line-height:1.7}
+.qbig.med{font-size:46px}
+.qbig.sm{font-size:32px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 12px;font-size:17px;font-weight:600;box-shadow:0 3px 0 var(--line);min-height:56px}
+.opt.ar{font-size:34px;line-height:1.4;padding:6px 10px;font-weight:400}
+.opt.sel{border-color:var(--g2);background:var(--gl)}
+.opt.good{border-color:var(--ok);background:var(--okl);box-shadow:0 3px 0 var(--ok)}
+.opt.bad{border-color:var(--ko);background:var(--kol);box-shadow:0 3px 0 var(--ko)}
+.opt:disabled{color:inherit}
+.say{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:var(--g);color:#fff;font-size:30px;box-shadow:0 4px 0 #0a4c40;margin:0 auto}
+.say.sm{width:42px;height:42px;font-size:20px;border-radius:13px;box-shadow:0 3px 0 #0a4c40}
+.say.playing{background:var(--gold);box-shadow:0 4px 0 #a87a26}
+.word{display:inline-block;font-size:58px;line-height:1.8;direction:rtl}
+.word span{border-radius:10px;padding:0 1px;transition:background .15s}
+.word.tap span{cursor:pointer}
+.word span.sel{background:#ffe08a}
+.word span.good{background:#bfeccf}
+.word span.miss{background:#ffd0c7;outline:2px dashed var(--ko)}
+.word span.hlt{background:#ffe08a;color:#9a4b00}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
+.lt{width:62px;height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:36px;line-height:1}
+.lt.used{opacity:.25;pointer-events:none}
+.built{min-height:96px;border-bottom:2px solid var(--line);margin:6px 0 14px;text-align:center;font-size:52px;line-height:1.8;direction:rtl}
+.built.split span{display:inline-block;margin:0 6px;padding:0 6px;background:var(--goldl);border-radius:10px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.match .opt{min-height:64px}
+.match .opt.done{opacity:.35;pointer-events:none;border-color:var(--ok)}
+.end{text-align:center;padding-top:30px}
+.end .em{font-size:72px}
+.end h2{font-size:26px}
+.end .stars{font-size:38px}
+/* modale */
+.modal{position:fixed;inset:0;background:rgba(20,30,27,.45);display:flex;align-items:flex-end;z-index:40}
+.modal .sheet{background:var(--bg);width:100%;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sab) + 18px)}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translateX(-50%);background:#1d2a26;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90%;text-align:center}
+/* jeux */
+.mem{display:grid;gap:8px;perspective:800px}
+.mc{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .35s;cursor:pointer}
+.mc.flip{transform:rotateY(180deg)}
+.mc>div{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.mc .back{background:var(--g);background-image:radial-gradient(circle at 30% 30%,#1a9c82,transparent 60%);color:#fff;font-size:26px;box-shadow:0 3px 0 #0a4c40}
+.mc .face{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font-size:15px;font-weight:700;text-align:center;padding:2px}
+.mc .face.ar{font-size:40px;font-weight:400}
+.mc.done .face{background:var(--okl);border-color:var(--ok)}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;font-weight:700}
+.timer{height:8px;background:#e9e4d8;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+/* Coran */
+.verse{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;transition:background .2s,border-color .2s}
+.verse.cur{border-color:var(--gold);background:var(--goldl)}
+.verse .qr{font-size:30px;line-height:2;text-align:right}
+.verse .tr{font-style:italic;color:var(--g);font-size:14px;margin-top:4px}
+.verse .fr{font-size:14px;color:var(--mut);margin-top:2px}
+.verse .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);font-size:12px;color:#a87a26;font-weight:700}
+.verse.hide .qr{filter:blur(9px)}
+.seg{display:flex;background:#ece6da;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--g);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+canvas{touch-action:none}
+.trace{position:relative;width:min(88vw,340px);height:min(88vw,340px);margin:0 auto;background:var(--card);border:2px dashed var(--line);border-radius:22px}
+.trace canvas{position:absolute;inset:0;width:100%;height:100%}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--card);-webkit-user-select:text;user-select:text}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.sw:first-child{border-top:0}
+.tg{width:50px;height:30px;border-radius:99px;background:#cfd6d3;position:relative;transition:background .2s}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:var(--ok)}.tg.on::after{left:23px}
+.banner{background:var(--goldl);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
+.lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;direction:rtl}
+.lgrid button{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:26px;position:relative}
+.lgrid button i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#ddd}
+.lgrid button i.l1{background:var(--gold)}.lgrid button i.l2{background:var(--ok)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span class="logo ar">أ</span>Alif</h1>
+    <span class="pill" id="hStreak">🔥 0</span>
+    <span class="pill" id="hXp">⭐ 0</span>
+    <button class="pill" id="hMe" aria-label="Ma progression">👤</button>
+  </header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button data-tab="home" class="on"><b>🏠</b>Accueil</button>
+    <button data-tab="cours"><b>📖</b>Cours</button>
+    <button data-tab="exos"><b>✍️</b>Exercices</button>
+    <button data-tab="jeux"><b>🎮</b>Jeux</button>
+    <button data-tab="coran"><b>🕌</b>Coran</button>
+  </nav>
+</div>
+<div id="session" hidden></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const D = window.DATA;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const uniq = a => [...new Set(a)];
+const ZWJ = '‍', FATHA = 'َ', DAMMA = 'ُ', KASRA = 'ِ', SUKUN = 'ْ', SHADDA = 'ّ';
+const IS_APK = !!window.AN;
+
+/* ---------- Lettres ---------- */
+const L = D.LETTERS.map(([id, fr, ar, arName, sound, sm, join]) => ({id, fr, ar, arName, sound, sm, join: !!join}));
+const LID = Object.fromEntries(L.map(l => [l.id, l]));
+const LAR = Object.fromEntries(L.map(l => [l.ar, l]));
+const POS = ['Isolée', 'Début', 'Milieu', 'Fin'];
+function form(l, p) { // p : 0 isolée, 1 début, 2 milieu, 3 fin
+  if (p === 0) return l.ar;
+  if (!l.join) return p === 1 ? l.ar : ZWJ + l.ar;
+  return p === 1 ? l.ar + ZWJ : p === 2 ? ZWJ + l.ar + ZWJ : ZWJ + l.ar;
+}
+const VOW = {a: FATHA, i: KASRA, u: DAMMA};
+const VOWFR = {a: 'a', i: 'i', u: 'ou'};
+const LONG = {a: 'ا', i: 'ي', u: 'و'};
+const CONS = {alif:'', ba:'b', ta:'t', tha:'th', jim:'j', ha2:'ḥ', kha:'kh', dal:'d', dhal:'dh', ra:'r', zay:'z', sin:'s', shin:'ch', sad:'ṣ', dad:'ḍ', tta:'ṭ', zza:'ẓ', ayn:'‘', ghayn:'gh', fa:'f', qaf:'q', kaf:'k', lam:'l', mim:'m', nun:'n', ha:'h', waw:'w', ya:'y'};
+function base(l, v) { return l.id === 'alif' ? (v === 'i' ? 'إ' : 'أ') : l.ar; }
+function syl(l, v) { return base(l, v) + VOW[v]; }
+function sylLong(l, v) { return l.id === 'alif' ? (v === 'a' ? 'آ' : syl(l, v) + LONG[v]) : syl(l, v) + LONG[v]; }
+function sylTr(l, v, long) { const c = CONS[l.id]; const s = long ? {a:'â', i:'î', u:'oû'}[v] : VOWFR[v]; return c + s; }
+
+/* ---------- Découpage des mots en lettres ---------- */
+const isMark = c => /[ً-ٰٟۖ-ۭ]/.test(c);
+const isLetter = c => /[ء-يٱ-ۓ]/.test(c);
+const RJ = 'اأإآٱدذرزوؤةء';
+function units(w) { const out = []; for (const ch of w.replace(/ـ/g, '')) { if (isMark(ch) && out.length) out[out.length - 1].m += ch; else out.push({b: ch, m: ''}); } return out; }
+const joinsNext = u => isLetter(u.b) && !RJ.includes(u.b);
+const joinable = u => isLetter(u.b) && u.b !== 'ء';
+function unitInfo(U) {
+  return U.map((u, i) => {
+    const jp = i > 0 && joinsNext(U[i - 1]) && joinable(u);
+    const jn = i < U.length - 1 && joinsNext(u) && joinable(U[i + 1]);
+    return {jp, jn, pos: jp && jn ? 2 : jn ? 1 : jp ? 3 : 0};
+  });
+}
+// Mot rendu lettre par lettre (span par lettre, formes jointes gardées)
+function wordSpans(w, {spaced = true, cls = () => ''} = {}) {
+  const U = units(w), I = unitInfo(U);
+  return U.map((u, i) => {
+    if (!isLetter(u.b)) return `<span>${esc(u.b)}</span>`;
+    const t = (I[i].jp ? ZWJ : '') + u.b + u.m + (I[i].jn ? (spaced ? 'ـ' : '') + ZWJ : '');
+    return `<span data-i="${i}" class="${cls(i, u)}">${esc(t)}</span>`;
+  }).join('');
+}
+const strip = w => w.replace(/[ً-ٰٟـ]/g, '');
+const hasVowels = w => /[َ-ْ]/.test(w);
+
+/* ---------- Translittération (texte vocalisé) ---------- */
+const TRC = {'ب':'b','ت':'t','ث':'th','ج':'j','ح':'ḥ','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'ch','ص':'ṣ','ض':'ḍ','ط':'ṭ','ظ':'ẓ','ع':'‘','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ء':'’','أ':'’','إ':'’','ؤ':'’','ئ':'’','ة':'t'};
+const SOLAR = 'تثدذرزسشصضطظلن';
+const TR_EXC = {'اللَّه': 'Allâh', 'اللَّهِ': 'llâhi', 'اللَّهُ': 'Allâhu'};
+function translitWord(w) {
+  if (TR_EXC[w]) return TR_EXC[w];
+  const U = units(w); let out = '', last = '', start = 0, skipDbl = -1;
+  if (U.length > 3 && U[0].b === 'ا' && U[1].b === 'ل' && !hasVowelMark(U[0].m)) {
+    if (SOLAR.includes(U[2].b)) { out = U[2].b === 'ل' ? 'al-' : 'a' + TRC[U[2].b] + '-'; skipDbl = 2; }
+    else out = 'al-';
+    start = 2;
+  }
+  for (let i = start; i < U.length; i++) {
+    const {b, m} = U[i];
+    const v = m.includes('ً') ? 'an' : m.includes('ٍ') ? 'in' : m.includes('ٌ') ? 'oun' : m.includes(FATHA) ? (m.includes('ٰ') ? 'â' : 'a') : m.includes(KASRA) ? 'i' : m.includes(DAMMA) ? 'ou' : m.includes('ٰ') ? 'â' : '';
+    const sh = m.includes(SHADDA);
+    if ((b === 'ا' || b === 'ى') && !v) {
+      if (last === 'a') { out = out.slice(0, -1) + 'â'; last = 'â'; }
+      else if (i === 0) { out += 'a'; }
+      else if (out.endsWith('an')) { /* alif du tanwin */ }
+      continue;
+    }
+    if (b === 'ا' && v) { out += v; last = v; continue; }
+    if (b === 'آ') { out += (i ? '’' : '') + 'â'; last = 'â'; continue; }
+    if (b === 'و' && !v && !sh && last === 'ou') { out = out.slice(0, -2) + 'oû'; last = 'oû'; continue; }
+    if (b === 'ي' && !v && !sh && last === 'i') { out = out.slice(0, -1) + 'î'; last = 'î'; continue; }
+    if (b === 'ة') { if (v) out += 't' + v; last = ''; continue; }
+    let c = TRC[b]; if (c === undefined) continue;
+    if (sh && i !== skipDbl) c = c + c;
+    out += c + v; last = v === 'a' || v === 'i' || v === 'ou' ? v : '';
+  }
+  return out.replace(/^’/, '');
+}
+function hasVowelMark(m) { return /[ً-ِ]/.test(m); }
+const translit = s => s.split(/\s+/).map(translitWord).join(' ');
+
+/* ---------- Leçons (tirées du PDF) ---------- */
+const NUMS = [['٠','صِفْر','0'],['١','وَاحِد','1'],['٢','اِثْنَان','2'],['٣','ثَلَاثَة','3'],['٤','أَرْبَعَة','4'],['٥','خَمْسَة','5'],['٦','سِتَّة','6'],['٧','سَبْعَة','7'],['٨','ثَمَانِيَة','8'],['٩','تِسْعَة','9']];
+const LSET = [L.slice(0, 7), L.slice(7, 14), L.slice(14, 21), L.slice(21, 28)];
+const LESSONS = [
+  {id:'l1', ic:'ا', title:'Lettres 1 : Alif → Khā’', sub:'Alif, Bā’, Tā’, Thā’, Jīm, Ḥā’, Khā’', letters:0},
+  {id:'l2', ic:'د', title:'Lettres 2 : Dāl → Ḍād', sub:'Dāl, Dhāl, Rā’, Zāy, Sīn, Shīn, Ṣād, Ḍād', letters:1},
+  {id:'l3', ic:'ط', title:'Lettres 3 : Ṭā’ → Qāf', sub:'Ṭā’, Ẓā’, ‘Ayn, Ghayn, Fā’, Qāf', letters:2},
+  {id:'l4', ic:'ك', title:'Lettres 4 : Kāf → Yā’', sub:'Kāf, Lām, Mīm, Nūn, Hā’, Wāw, Yā’', letters:3},
+  {id:'formes', ic:'ـبـ', title:'Les 4 formes des lettres', sub:'Isolée, début, milieu, fin + les lettres qui ne s’attachent pas'},
+  {id:'breves', ic:'بَ', title:'★1 Les voyelles brèves', sub:'Fatha, damma, kassra'},
+  {id:'longues', ic:'بَا', title:'★2 Les voyelles longues', sub:'ا و ي : on prolonge de 2 temps'},
+  {id:'soukoun', ic:'بْ', title:'★3 Le soukoun', sub:'La voyelle muette + le lam-alif'},
+  {id:'tanwin', ic:'بٌ', title:'★4 Le tanwin', sub:'an, in, oun'},
+  {id:'chadda', ic:'بّ', title:'★5 La chaddah', sub:'On double la lettre'},
+  {id:'hamza', ic:'ء', title:'★6 La hamza', sub:'Le coup de glotte et ses 3 supports'},
+  {id:'marbouta', ic:'ة', title:'★7 Le ta marbouta', sub:'La marque du féminin'},
+  {id:'article', ic:'ال', title:'★8 L’article défini', sub:'Lettres solaires ☀️ et lunaires 🌙'},
+  {id:'nombres', ic:'٣', title:'★9 Les nombres', sub:'٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩'},
+  {id:'signes', ic:'۞', title:'Règles du Coran', sub:'Fin de verset, alif, signes de pause'},
+  {id:'division', ic:'📚', title:'La division du Coran', sub:'Sourates, juz’, hizb, rub el-hizb'},
+  {id:'vocab', ic:'نُور', title:'Vocabulaire', sub:'Islam, foi, prière… et l’histoire de اقرأ'}
+];
+// Exemples écoutables de chaque leçon : [arabe, texte sous le mot]
+const EX = {
+  breves: [['بَ','ba'],['بُ','bou'],['بِ','bi']],
+  longues: [['سَا','sâ'],['سُو','soû'],['سِي','sî'],['بَ','ba (court)'],['بَا','bâ (long)']],
+  soukoun: [['مْ','m…'],['أَبْ','ab'],['إِبْ','ib'],['أُبْ','oub'],['سَلَامْ','salâm']],
+  lamalif: [['لَا','lâ'],['سَلَامْ','salâm']],
+  tanwin: [['كِتَابًا','kitâban'],['كِتَابٌ','kitâboun'],['كِتَابٍ','kitâbin']],
+  chadda: [['أَبَّ','ab-ba'],['رَبٌّ','rabboun'],['غَفَّارٌ','ghaffâroun']],
+  hamza: [['أَمَّ','amma'],['إِمَام','imâm'],['أَكَلَ','akala'],['مُؤْمِنُونَ','mou’minoûna'],['سُئِلَ','sou’ila']],
+  marbouta: [['كَلْبٌ','chien'],['كَلْبَةٌ','chienne']],
+  article: [['خُبْز','pain'],['الخُبْز','le pain'],['شَمْس','soleil'],['الشَّمْس','le soleil'],['قَمَر','lune'],['القَمَر','la lune']],
+  signes: [['القَارِعَةُ','al-qâri‘a (on lit l’alif)'],['مَا القَارِعَةُ','mal-qâri‘a (on ignore l’alif)']]
+};
+function exChips(arr) { return `<div class="chips">${arr.map(([a, t]) => `<button class="chip" data-say="${esc(a)}"><span class="ar">${esc(a)}</span><small>${esc(t)}</small></button>`).join('')}</div>`; }
+function letterChips(ls) { return `<div class="chips">${ls.map(l => `<button class="chip" data-letter="${l.id}"><span class="ar">${l.ar}</span><small>${esc(l.fr)}</small></button>`).join('')}</div>`; }
+
+function lessonHTML(id) {
+  const le = LESSONS.find(x => x.id === id);
+  if (le.letters !== undefined) {
+    const ls = LSET[le.letters];
+    return `<p>Touche une lettre pour l’entendre et voir ses formes. Retiens bien le son de chacune.</p>${letterChips(ls)}
+      <div class="rule"><span class="dot"></span> = lettre qui <b>ne s’attache pas</b> à la suivante. ☀️ = solaire, 🌙 = lunaire (voir ★8).</div>
+      ${ls.map(l => `<div class="card row" data-letter="${l.id}"><span class="ar" style="font-size:42px;width:56px;text-align:center">${l.ar}</span><div style="flex:1"><b>${esc(l.fr)}</b> ${l.join ? '' : '<span class="dot"></span>'} ${l.sm === '☀' ? '☀️' : l.sm === '☾' ? '🌙' : ''}<div class="mut small">Son : ${esc(l.sound)}</div></div><button class="say sm" data-say="${esc(l.arName)}">🔊</button></div>`).join('')}`;
+  }
+  switch (id) {
+    case 'formes': return `<p>En arabe on écrit <b>de droite à gauche</b> et les lettres s’attachent entre elles. Chaque lettre change donc de forme selon sa place dans le mot : <b>isolée, début, milieu ou fin</b>.</p>
+      <div class="rule"><b>⚠️ Attention</b> : <span class="ar" style="font-size:24px">ا د ذ ر ز و</span> ne s’attachent pas à la lettre d’après. La lettre qui les suit sera donc en forme <b>isolée</b> ou <b>début</b>.</div>
+      <p>Une lettre se compose de 3 parties :</p>
+      <p><span class="hl">voyelle</span> = donne le son · <span class="hl">ductus</span> = le squelette de la lettre · <span class="hl">diacritique</span> = les points et signes qui changent le sens (ب ت ث ont le même squelette !).</p>
+      <p class="mut small">Touche une ligne du tableau pour écouter la lettre.</p>${alphaTable()}`;
+    case 'breves': return `<p>Les <span class="hl">voyelles brèves</span> sont de petits signes qui donnent le son d’une lettre. En arabe il y en a 3 : A, OU, I.</p>
+      <div class="card"><div class="row" style="justify-content:space-around;text-align:center"><div><div class="ar big-ar">بَ</div><b>fatha</b><div class="mut">trait au-dessus = [a]</div></div><div><div class="ar big-ar">بُ</div><b>damma</b><div class="mut">petit و = [ou]</div></div><div><div class="ar big-ar">بِ</div><b>kassra</b><div class="mut">trait en dessous = [i]</div></div></div></div>
+      ${exChips(EX.breves)}<h3>Lis toutes les lettres (pages 6-7)</h3><p class="mut small">Touche une syllabe pour l’écouter.</p>${sylTable()}`;
+    case 'longues': return `<p>Les <span class="hl">voyelles longues</span> sont 3 lettres sans voyelle : <span class="ar hl" style="font-size:26px">ا و ي</span>. Elles jouent elles-mêmes le rôle de voyelle et <b>prolongent de 2 temps</b> la lettre qui les précède.</p>
+      <div class="rule"><span class="ar" style="font-size:24px">ا</span> = A long (â) · <span class="ar" style="font-size:24px">و</span> = OU long (oû) · <span class="ar" style="font-size:24px">ي</span> = I long (î)</div>${exChips(EX.longues)}
+      <h3>Court ou long ?</h3>${exChips(L.slice(1, 8).flatMap(l => [[syl(l, 'a'), sylTr(l, 'a')], [sylLong(l, 'a'), sylTr(l, 'a', 1)]]))}`;
+    case 'soukoun': return `<p>Le <span class="hl">soukoun</span> est le petit rond <span class="ar" style="font-size:26px">ْ</span> au-dessus des lettres. On l’appelle aussi la <b>voyelle muette</b> : on lit seulement le début de la lettre, sans voyelle.</p>
+      <p>Exemple : <span class="ar" style="font-size:26px">مْ</span> se prononce [m…]. Dans <span class="ar" style="font-size:26px">سَلَامْ</span> « salam », le mot finit par un mīm avec un soukoun.</p>${exChips(EX.soukoun)}
+      <div class="rule"><b>Règle du LAM-ALIF</b> : quand ل et ا se suivent, on les fusionne : <span class="ar" style="font-size:30px">ل + ا = لا</span></div>${exChips(EX.lamalif)}
+      <div class="warn">⚠️ Un mot ne peut pas commencer par un soukoun.</div>`;
+    case 'tanwin': return `<p>Le <span class="hl">tanwin</span> ressemble à une voyelle brève doublée. Mais à l’oral, c’est une voyelle brève suivie d’un <b>nūn avec soukoun</b> <span class="ar" style="font-size:26px">نْ</span>.</p>
+      <div class="card"><div class="row" style="justify-content:space-around;text-align:center"><div><div class="ar big-ar">بً</div><b>an</b></div><div><div class="ar big-ar">بٌ</div><b>oun</b></div><div><div class="ar big-ar">بٍ</div><b>in</b></div></div></div>
+      <p>Exemple : <span class="ar" style="font-size:26px">كِتَابٌ</span> se prononce <span class="ar" style="font-size:26px">كِتَابُنْ</span> « kitâboun » (livre).</p>${exChips(EX.tanwin)}
+      <div class="warn">⚠️ Un verbe ne porte pas de tanwin.</div>`;
+    case 'chadda': return `<p>La <span class="hl">chaddah</span> <span class="ar" style="font-size:26px">ّ</span> au-dessus d’une lettre <b>double</b> sa partie consonne.</p>
+      <p>Exemple : <span class="ar" style="font-size:26px">أَبَّ</span> se prononce [ab-ba].</p>${exChips(EX.chadda)}`;
+    case 'hamza': return `<p>La <span class="hl">hamza</span> <span class="ar" style="font-size:26px">ء</span> est une consonne spéciale : un <b>coup de glotte</b> qui bloque le son un instant. Elle a besoin d’une lettre support : <span class="ar hl" style="font-size:26px">ا و ى</span> (ya sans point).</p>
+      <div class="rule">En <b>début de mot</b>, elle est toujours portée par un alif (<span class="ar" style="font-size:22px">أ إ</span>). Au milieu ou à la fin, elle peut être sur les 3 supports.</div>${exChips(EX.hamza)}`;
+    case 'marbouta': return `<p>Le <span class="hl">ta marbouta</span> <span class="ar" style="font-size:26px">ة</span> se place à la fin des mots et marque le <b>féminin</b>. La lettre avant lui a toujours une fatha.</p>${exChips(EX.marbouta)}
+      <div class="rule">On ne le prononce pas en fin de phrase : on dit à la place un petit « h » comme un soupir (comme la lettre ه). Si la phrase continue, on le prononce « t ».</div>
+      <p>Tous les mots qui finissent par <span class="ar">ة</span> sont féminins, MAIS tous les mots féminins ne finissent pas par <span class="ar">ة</span>.</p>
+      <div class="warn">⚠️ Un verbe ne porte pas de ta marbouta.</div>`;
+    case 'article': {
+      const sun = L.filter(l => l.sm === '☀'), moon = L.filter(l => l.sm === '☾');
+      return `<p>En arabe il y a un seul article : <span class="ar hl" style="font-size:28px">ال</span>. Il ne change ni avec le genre ni avec le nombre. Il se colle devant le nom.</p>${exChips(EX.article)}
+      <h3>☀️ Les 14 lettres solaires</h3><p>Devant elles, le lam ne se prononce pas : on <b>double</b> la lettre (chaddah). <span class="ar" style="font-size:26px">الشَّمْس</span> = « ach-chams ».</p>${letterChips(sun)}
+      <h3>🌙 Les lettres lunaires</h3><p>Devant elles, on prononce le lam normalement. <span class="ar" style="font-size:26px">القَمَر</span> = « al-qamar ».</p>${letterChips(moon)}<p class="mut small">+ la hamza ء</p>`; }
+    case 'nombres': return `<p>Les chiffres utilisés en arabe (ils se lisent de gauche à droite, comme chez nous) :</p>
+      <div class="chips" style="direction:ltr">${NUMS.map(([d, a, n]) => `<button class="chip" data-say="${esc(a)}"><span class="ar">${d}</span><small>${n} · ${esc(translitWord(a))}</small></button>`).join('')}</div>`;
+    case 'signes': return `<div class="rule">Quand on finit un verset et que la dernière lettre a un <b>tanwin</b>, on la prononce comme une voyelle brève. Si elle finit par une <b>voyelle brève</b>, on la prononce comme si elle avait un <b>soukoun</b>.</div>
+      <div class="rule">Quand une phrase commence par un alif <span class="ar">ا</span>, on le lit. Mais placé entre 2 lettres, on l’<b>ignore</b>.</div>${exChips(EX.signes)}
+      <h3>Signes dans le Coran</h3>${D.SIGNS.map(([s, t]) => `<div class="card row"><span class="qr" style="font-size:34px;width:64px;text-align:center;color:var(--ko)">${esc(s)}</span><div style="flex:1">${esc(t)}</div></div>`).join('')}`;
+    case 'division': return `<p>Le Coran est divisé en <b>114 sourates</b> (<span class="ar">سُورَة</span>), chacune composée de <b>versets / ayât</b> (<span class="ar">آيَة</span>).</p>
+      <p>Il est aussi divisé en <b>30 juz’</b> (<span class="ar">جُزْء</span>), 30 parties à peu près égales. Chaque juz’ contient <b>2 hizb</b> (<span class="ar">حِزْب</span>), et chaque hizb est coupé en <b>4 quarts</b> : les <b>rub el-hizb</b>, marqués par le signe <span class="qr" style="font-size:22px">۞</span>. Ce sont de bons points d’arrêt.</p>
+      <div class="card" style="text-align:center"><b>JUZ’</b><div class="row" style="justify-content:space-around;margin-top:6px"><div><b>HIZB</b><div class="small mut">¼ ¼ ¼ ¼</div></div><div><b>HIZB</b><div class="small mut">¼ ¼ ¼ ¼</div></div></div></div>
+      <p class="mut">Tout ça sert à découper le Coran, ça ne change pas la récitation.</p>`;
+    case 'vocab': return `<p>Touche un mot pour l’écouter.</p>${exChips(D.VOCAB)}
+      <h3>اِقْرَأْ — « Lis ! »</h3><p>C’est la <b>1re parole révélée</b> au Prophète ﷺ. Elle commence la sourate 96, Al-‘Alaq, révélée par l’ange Djibril (Gabriel) alors que le Prophète Muhammad ﷺ était en retraite dans la grotte de Hirâ.</p>
+      <p>Le Prophète ﷺ répondit qu’il ne savait pas lire. Djibril le serra et lui répéta « اقرأ » 3 fois, ce qui montre l’importance de cette révélation.</p>
+      <p>« Lis » veut dire ici : <b>instruis-toi, apprends</b>. Cela nous aide à adorer Allah, à Le connaître et à L’aimer, car sans connaissance l’adoration est superficielle. اقرأ veut aussi dire « transmets » : <b>« Apprends et transmets »</b>.</p>`;
+  }
+  return '';
+}
+function alphaTable() {
+  return `<table class="alpha"><tr><th>Lettre</th><th>Isolée</th><th>Début</th><th>Milieu</th><th>Fin</th></tr>${L.map(l => `<tr data-letter="${l.id}"><td class="nm">${l.join ? '' : '<span class="dot"></span> '}${esc(l.fr)} ${l.sm === '☀' ? '☀️' : l.sm === '☾' ? '🌙' : ''}</td>${[0, 1, 2, 3].map(p => `<td class="ar">${form(l, p)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+function sylTable() {
+  return `<table class="alpha" style="direction:rtl">${L.map(l => `<tr>${['a', 'i', 'u'].map(v => `<td class="ar" data-say="${esc(syl(l, v))}">${syl(l, v)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+
+/* ---------- Son ---------- */
+const SND = {idx: null, buf: null, urls: {}, loading: null};
+const AU = new Audio(); AU.preload = 'auto';
+function fnv(s) { const b = new TextEncoder().encode(s); let h = 0x811c9dc5; for (const x of b) { h ^= x; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+const normT = t => t.normalize('NFC').replace(/ـ|‍/g, '').replace(/\s+/g, ' ').trim();
+function loadSounds() {
+  if (SND.loading) return SND.loading;
+  SND.loading = (async () => {
+    try {
+      const j = await fetch('sons.json').then(r => r.json());
+      const parts = await Promise.all(Array.from({length: j._parts || 1}, (_, k) => fetch('sons-' + k + '.bin').then(r => r.arrayBuffer())));
+      const all = new Uint8Array(parts.reduce((s, p) => s + p.byteLength, 0)); let o = 0;
+      parts.forEach(p => { all.set(new Uint8Array(p), o); o += p.byteLength; });
+      SND.idx = j; SND.buf = all.buffer;
+    } catch (e) { console.log('sons indisponibles', e); }
+  })();
+  return SND.loading;
+}
+function clipUrl(k) {
+  if (!SND.idx || !SND.idx[k]) return null;
+  if (!SND.urls[k]) { const [o, n] = SND.idx[k]; SND.urls[k] = URL.createObjectURL(new Blob([SND.buf.slice(o, o + n)], {type: 'audio/mpeg'})); }
+  return SND.urls[k];
+}
+let playTok = 0, seq = 0, ttsCb = {};
+window.onTtsDone = id => { const f = ttsCb[id]; delete ttsCb[id]; f && f(); };
+function stopAudio() { playTok++; seq++; try { AU.pause(); } catch (e) {} if (IS_APK) AN.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); $$('.say.playing').forEach(b => b.classList.remove('playing')); }
+// Joue un texte arabe (ou une récitation 'q:001001'). Renvoie une promesse résolue à la fin.
+async function say(text, opts = {}) {
+  const tok = ++playTok;
+  try { AU.pause(); } catch (e) {}
+  await loadSounds();
+  if (tok !== playTok) return;
+  const k = text.startsWith('q:') ? text : fnv(normT(text));
+  const url = clipUrl(k);
+  const btn = opts.btn; if (btn) btn.classList.add('playing');
+  const done = () => { if (btn) btn.classList.remove('playing'); };
+  if (url) {
+    return new Promise(res => {
+      AU.onended = AU.onerror = () => { done(); res(); };
+      AU.src = url; AU.playbackRate = S.set.rate || 1;
+      const p = AU.play(); if (p && p.catch) p.catch(() => { done(); res(); });
+    });
+  }
+  if (text.startsWith('q:')) { done(); return; }
+  return speakTTS(text, tok).then(done);
+}
+function speakTTS(text, tok) {
+  return new Promise(res => {
+    if (IS_APK) { const id = 'u' + tok; ttsCb[id] = res; AN.speak(text, 'ar', 0.85 * (S.set.rate || 1), id); return; }
+    if (!window.speechSynthesis) return res();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 0.85 * (S.set.rate || 1);
+    const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang)); if (v) u.voice = v;
+    u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+  });
+}
+// petits bruitages
+let AC = null;
+function fx(kind) {
+  if (!S.set.fx) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const notes = kind === 'ok' ? [660, 880] : kind === 'end' ? [523, 659, 784, 1047] : kind === 'flip' ? [500] : [220, 180];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = kind === 'ko' ? 'sawtooth' : 'sine'; o.frequency.value = f; const t = AC.currentTime + i * 0.09; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'ko' ? 0.06 : 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.2); });
+  } catch (e) {}
+}
+
+/* ---------- Progression ---------- */
+const SKEY = 'alif_v1';
+function defState() { return {xp: 0, days: {}, les: {}, ex: {}, let: {}, games: {}, quran: {}, written: {}, set: {tr: 1, rate: 1, fx: 1}, v: 1}; }
+let S;
+try { S = Object.assign(defState(), JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { S = defState(); }
+S.set = Object.assign(defState().set, S.set || {});
+function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} updHeader(); }
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; save(); }
+function streak() {
+  let n = 0; const d = new Date();
+  const key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  if (!S.days[key(d)]) d.setDate(d.getDate() - 1);
+  while (S.days[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function updHeader() { $('#hStreak').textContent = '🔥 ' + streak(); $('#hXp').textContent = '⭐ ' + S.xp; }
+function letterScore(id, d) { S.let[id] = Math.max(-3, Math.min(10, (S.let[id] || 0) + d)); }
+const lvl = id => { const s = S.let[id] || 0; return s >= 5 ? 2 : s >= 1 ? 1 : 0; };
+const starsHTML = n => '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>';
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Navigation ---------- */
+let tab = 'home', stack = [];
+const R = {};
+function go(name, p = {}) { stack.push({name, p}); render(); }
+function setTab(t) { tab = t; stack = [{name: t, p: {}}]; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); render(); }
+function render() { stopAudio(); const top = stack[stack.length - 1]; $('#main').innerHTML = R[top.name](top.p) || ''; $('#main').scrollTop = 0; after[top.name] && after[top.name](top.p); }
+const after = {};
+function back() { if (stack.length > 1) { stack.pop(); render(); return true; } if (tab !== 'home') { setTab('home'); return true; } return false; }
+window.handleBack = () => {
+  if ($('.modal')) { $('.modal').remove(); return true; }
+  if (!$('#session').hidden) { closeSession(); return true; }
+  return back();
+};
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+$('#hMe').onclick = () => { stack.push({name: 'me', p: {}}); render(); };
+const backBtn = (t) => `<div class="row" style="margin:6px 0 4px"><button class="pill" onclick="back()">‹ Retour</button><b style="flex:1;font-size:18px">${t}</b></div>`;
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+window.toast = toast;
+function modal(html) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="sheet pop">${html}</div>`; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); return m; }
+
+// Clics globaux : écouter / fiche d'une lettre
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-say]');
+  if (s) { e.stopPropagation(); say(s.dataset.say, {btn: s.classList.contains('say') ? s : null}); return; }
+  const l = e.target.closest('[data-letter]');
+  if (l && !e.target.closest('#session')) { letterSheet(LID[l.dataset.letter]); }
+});
+function letterSheet(l) {
+  const ex = (D.FIND.find(f => f.l === l.id) || {w: ''}).w.split(' ').filter(w => w.includes(l.ar)).slice(0, 4);
+  modal(`<div class="row"><div class="ar" style="font-size:90px;line-height:1.4;width:110px;text-align:center;color:var(--g)">${l.ar}</div><div style="flex:1"><h2 style="margin:0">${esc(l.fr)}</h2><div class="mut">Son : ${esc(l.sound)}</div><div class="small">${l.sm === '☀' ? '☀️ Lettre solaire' : l.sm === '☾' ? '🌙 Lettre lunaire' : ''}${l.join ? '' : ' · <span class="dot"></span> ne s’attache pas à la suivante'}</div></div><button class="say" data-say="${esc(l.arName)}">🔊</button></div>
+    <h3>Ses 4 formes</h3><table class="alpha"><tr>${POS.map(p => `<th>${p}</th>`).join('')}</tr><tr>${[0, 1, 2, 3].map(p => `<td class="ar">${form(l, p)}</td>`).join('')}</tr></table>
+    <h3>Avec les voyelles</h3>${exChips(['a', 'i', 'u'].map(v => [syl(l, v), sylTr(l, v)]).concat(['a', 'i', 'u'].map(v => [sylLong(l, v), sylTr(l, v, 1)])))}
+    ${ex.length ? `<h3>Dans des mots</h3>${exChips(ex.map(w => [w, '']))}` : ''}
+    <button class="btn big sec" style="margin-top:12px" onclick="this.closest('.modal').remove()">Fermer</button>`);
+  say(l.arName);
+}
+
+/* ---------- Écrans ---------- */
+function nextLesson() { return LESSONS.find(l => !S.les[l.id]) || null; }
+R.home = () => {
+  const nl = nextLesson(), done = LESSONS.filter(l => S.les[l.id]).length;
+  const learned = L.filter(l => lvl(l.id) === 2).length;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !IS_APK;
+  return `${isIOS ? `<div class="banner">📲 <b>Installe Alif sur ton iPhone</b> : touche le bouton Partager <b>⬆️</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ta progression restera enregistrée.</div>` : ''}
+  <div class="card" style="background:var(--g);color:#fff;border:0">
+    <div class="row"><div style="flex:1"><div style="opacity:.8;font-size:13px">${nl ? 'Prochaine leçon' : 'Toutes les leçons sont faites, bravo !'}</div><b style="font-size:19px">${nl ? esc(nl.title) : 'Révise avec les exercices et les jeux'}</b></div><span class="ar" style="font-size:42px">${nl ? esc(nl.ic) : '🎉'}</span></div>
+    <div class="bar" style="margin:12px 0 10px;background:rgba(255,255,255,.25)"><i style="width:${done / LESSONS.length * 100}%;background:var(--gold)"></i></div>
+    <div class="row"><span style="flex:1;font-size:13px;opacity:.9">${done} / ${LESSONS.length} leçons</span>${nl ? `<button class="btn gold" onclick="openLesson('${nl.id}')">Continuer ▶</button>` : `<button class="btn gold" onclick="startMix()">Révision ▶</button>`}</div>
+  </div>
+  <div class="grid2">
+    <button class="tile" onclick="startMix()"><span class="ic">🔀</span><b>Révision express</b><span class="mut">10 questions de tout</span></button>
+    <button class="tile" onclick="setTab('jeux');go('memory')"><span class="ic">🃏</span><b>Memory</b><span class="mut">L’alphabet en cartes</span></button>
+    <button class="tile" onclick="setTab('jeux');go('ecoute')"><span class="ic">👂</span><b>Écoute et trouve</b><span class="mut">60 secondes</span></button>
+    <button class="tile" onclick="setTab('coran')"><span class="ic">🕌</span><b>Coran & prières</b><span class="mut">Fatiha, Ikhlâs, tashahhud…</span></button>
+  </div>
+  <h2>Ton alphabet <span class="mut small">${learned} / 28 maîtrisées</span></h2>
+  <div class="card"><div class="lgrid">${L.map(l => `<button class="ar" data-letter="${l.id}">${l.ar}<i class="l${lvl(l.id)}"></i></button>`).join('')}</div>
+  <p class="mut small" style="margin:10px 0 0">● gris : à découvrir · ● jaune : en cours · ● vert : maîtrisée. Touche une lettre pour l’écouter.</p></div>`;
+};
+R.cours = () => `<h2>Cours</h2><button class="btn big sec" onclick="go('alphabet')" style="margin-bottom:6px">🔤 Tableau de l’alphabet</button>
+  <div class="list">${LESSONS.map((l, i) => `<button class="it" onclick="openLesson('${l.id}')"><span class="ic ar">${esc(l.ic)}</span><span class="tx"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></span><span class="stars">${starsHTML(S.les[l.id] || 0)}</span></button>`).join('')}</div>`;
+R.alphabet = () => `${backBtn('L’alphabet')}<p class="mut small">Touche une ligne pour écouter la lettre et voir sa fiche. <span class="dot"></span> = ne s’attache pas à la suivante.</p>${alphaTable()}`;
+window.openLesson = id => { if (tab !== 'cours') setTab('cours'); go('lesson', {id}); };
+R.lesson = ({id}) => { const le = LESSONS.find(x => x.id === id); return `${backBtn(esc(le.title))}<div class="lesson">${lessonHTML(id)}</div><button class="btn big" style="margin-top:16px" onclick="startLessonQuiz('${id}')">Faire le quiz ✏️</button>${S.les[id] ? `<p class="mut small" style="text-align:center">Meilleur résultat : <span class="stars">${starsHTML(S.les[id])}</span></p>` : ''}`; };
+
+/* ---------- Générateurs de questions ---------- */
+const mcq = (o) => Object.assign({type: 'mcq'}, o);
+function optsFrom(right, wrongs, ar) { return shuffle([{t: right, ok: 1, ar}].concat(uniq(wrongs).filter(w => w !== right).slice(0, 3).map(w => ({t: w, ar})))); }
+function qLetterName(l, pool) { return mcq({prompt: 'Quelle est cette lettre ?', big: l.ar, bigAr: 1, opts: optsFrom(l.fr, pick(pool.filter(x => x !== l), 3).map(x => x.fr)), say: l.arName, letter: l.id}); }
+function qLetterAudio(l, pool) { return mcq({prompt: 'Écoute : quelle lettre entends-tu ?', audio: l.arName, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), letter: l.id, two: 1}); }
+function qLetterFromName(l, pool) { return mcq({prompt: `Où est la lettre « ${l.fr} » ?`, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1}); }
+function qForm(l, pool) { const p = 1 + rnd(3); const f = form(l, p); return mcq({prompt: `Cette forme (${POS[p].toLowerCase()}) appartient à quelle lettre ?`, big: f, bigAr: 1, opts: optsFrom(l.fr, pick(pool.filter(x => x !== l), 3).map(x => x.fr)), say: l.arName, letter: l.id}); }
+function qSyl(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const right = sylTr(l, v, long); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => sylTr(l, x, long)).concat([sylTr(l, v, !long)]); return mcq({prompt: 'Comment se lit cette syllabe ?', big: s, bigAr: 1, opts: optsFrom(right, wr), say: s, letter: l.id}); }
+function qSylAudio(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => long ? sylLong(l, x) : syl(l, x)); const o = pick(L.filter(x => x !== l && x.id !== 'alif'), 1)[0]; wr.push(long ? sylLong(o, v) : syl(o, v)); return mcq({prompt: 'Écoute : quelle syllabe entends-tu ?', audio: s, opts: optsFrom(s, wr, 1), letter: l.id, two: 1}); }
+function qReadWord(w, pool) {
+  const right = translit(w);
+  let wr = pick(pool.filter(x => x !== w), 6).map(translit).filter(t => t !== right);
+  return mcq({prompt: 'Comment se lit ce mot ?', big: w, bigAr: 1, bigCls: 'med', opts: optsFrom(right, wr), say: w});
+}
+function qHearWord(w, pool) { return mcq({prompt: 'Écoute : quel mot entends-tu ?', audio: w, opts: optsFrom(w, pick(pool.filter(x => strip(x) !== strip(w)), 3), 1), two: 1}); }
+function qTap(word, tset, name) { return {type: 'tap', word, tset, name}; }
+function qBuild(word, opts = {}) { return Object.assign({type: 'build', word}, opts); }
+function qMatch(pairs, prompt) { return {type: 'match', pairs, prompt}; }
+function qPosition(word) {
+  const U = units(word), I = unitInfo(U); const i = rnd(U.length); const p = I[i].pos;
+  return mcq({prompt: 'Quelle est la position de la lettre en jaune ?', html: `<div class="word ar">${wordSpans(word, {cls: j => j === i ? 'hlt' : ''})}</div>`, opts: POS.map((t, k) => ({t, ok: k === p ? 1 : 0})), two: 1, say: word, why: `${LAR[U[i].b] ? LAR[U[i].b].fr : U[i].b} est en forme « ${POS[p].toLowerCase()} ».`});
+}
+const VNAMES = [['Fatha (a)', FATHA], ['Damma (ou)', DAMMA], ['Kassra (i)', KASRA], ['Soukoun (muette)', SUKUN]];
+function qVowel(word) {
+  const U = units(word); const cand = U.map((u, i) => i).filter(i => /[َ-ْ]/.test(U[i].m) && isLetter(U[i].b));
+  if (!cand.length) return null; const i = cand[rnd(cand.length)]; const m = U[i].m;
+  const k = VNAMES.findIndex(v => m.includes(v[1]));
+  return mcq({prompt: 'Quel signe porte la lettre en jaune ?', html: `<div class="word ar">${wordSpans(word, {cls: j => j === i ? 'hlt' : ''})}</div>`, opts: VNAMES.map((v, j) => ({t: v[0], ok: j === k ? 1 : 0})), two: 1, say: word, why: m.includes(SHADDA) ? 'Il y a aussi une chaddah : la lettre est doublée.' : ''});
+}
+function qJoin(letters) {
+  const right = letters.join('');
+  const wr = []; let n = 0; while (wr.length < 3 && n++ < 50) { const s = shuffle(letters).join(''); if (s !== right && !wr.includes(s)) wr.push(s); }
+  if (wr.length < 3) wr.push(right + letters[0]);
+  return mcq({prompt: 'Attache les lettres : quel mot obtiens-tu ?', html: `<div class="ar" style="font-size:36px;text-align:center;margin:10px 0">${letters.join(' + ')}</div>`, opts: optsFrom(right, wr, 1), two: 1, say: right});
+}
+
+function lessonQuiz(id) {
+  const le = LESSONS.find(x => x.id === id); const qs = [];
+  if (le.letters !== undefined) {
+    const ls = LSET[le.letters];
+    ls.forEach(l => qs.push(qLetterName(l, ls)));
+    pick(ls, 4).forEach(l => qs.push(qLetterAudio(l, ls)));
+    pick(ls, 3).forEach(l => qs.push(qLetterFromName(l, ls)));
+    return shuffle(qs);
+  }
+  const all = L;
+  switch (id) {
+    case 'formes': {
+      pick(all.filter(l => l.join), 6).forEach(l => qs.push(qForm(l, all)));
+      const nj = L.filter(l => !l.join), jj = L.filter(l => l.join);
+      for (let k = 0; k < 2; k++) { const r = pick(nj, 1)[0]; qs.push(mcq({prompt: 'Laquelle ne s’attache PAS à la lettre suivante ?', opts: optsFrom(r.ar, pick(jj, 3).map(x => x.ar), 1), two: 1, say: r.arName, why: 'ا د ذ ر ز و ne s’attachent jamais à la lettre d’après.'})); }
+      pick(D.POSITION, 3).forEach(w => qs.push(qPosition(w)));
+      return shuffle(qs);
+    }
+    case 'breves': pick(all.slice(1), 5).forEach(l => qs.push(qSyl(l))); pick(all.slice(1), 4).forEach(l => qs.push(qSylAudio(l)));
+      qs.push(mcq({prompt: 'Quelle voyelle donne le son [ou] ?', opts: optsFrom('Damma', ['Fatha', 'Kassra']), why: 'La damma, un petit و au-dessus de la lettre.'}));
+      qs.push(mcq({prompt: 'Où se place la kassra ?', opts: optsFrom('En dessous de la lettre', ['Au-dessus de la lettre', 'À côté de la lettre'])}));
+      return shuffle(qs);
+    case 'longues': pick(all.slice(1), 4).forEach(l => qs.push(qSyl(l, 1))); pick(all.slice(1), 3).forEach(l => qs.push(qSylAudio(l, 1)));
+      qs.push(mcq({prompt: 'Quelle lettre allonge le son « ou » ?', opts: optsFrom('و', ['ا', 'ي'], 1), two: 1}));
+      qs.push(mcq({prompt: 'Quelle lettre allonge le son « i » ?', opts: optsFrom('ي', ['ا', 'و'], 1), two: 1}));
+      qs.push(mcq({prompt: 'Une voyelle longue prolonge le son de…', opts: optsFrom('2 temps', ['1 temps', '4 temps'])}));
+      pick(D.READ[3].w.split(' '), 2).forEach(w => qs.push(qReadWord(w, D.READ[3].w.split(' '))));
+      return shuffle(qs);
+    case 'soukoun': { const ws = D.READ[6].w.split(' ');
+      pick(ws, 5).forEach(w => qs.push(qReadWord(w, ws)));
+      qs.push(mcq({prompt: 'Quel signe est le soukoun ?', opts: optsFrom('بْ', ['بَ', 'بّ', 'بٌ'], 1), two: 1}));
+      qs.push(mcq({prompt: 'Que donne ل + ا ?', opts: optsFrom('لا', ['ال', 'لى', 'لل'], 1), two: 1}));
+      qs.push(mcq({prompt: 'Un mot peut-il commencer par un soukoun ?', opts: optsFrom('Non, jamais', ['Oui', 'Seulement les verbes'])}));
+      pick(D.READ[5].w.split(' '), 2).forEach(w => qs.push(qVowel(w)));
+      return shuffle(qs.filter(Boolean)); }
+    case 'tanwin': { const ws = D.READ[4].w.split(' ');
+      pick(ws, 5).forEach(w => qs.push(qReadWord(w, ws)));
+      qs.push(mcq({prompt: 'Comment se prononce كِتَابٌ ?', opts: optsFrom('kitâboun', ['kitâbou', 'kitâban', 'kitâbin'])}));
+      qs.push(mcq({prompt: 'Quel mot ne peut PAS porter de tanwin ?', opts: optsFrom('Un verbe', ['Un nom', 'Un adjectif'])}));
+      qs.push(mcq({prompt: 'Écoute : quelle fin entends-tu ?', audio: 'كِتَابٍ', opts: optsFrom('كِتَابٍ', ['كِتَابٌ', 'كِتَابًا'], 1)}));
+      return shuffle(qs); }
+    case 'chadda': { const ws = D.READ[7].w.split(' ');
+      pick(ws, 5).forEach(w => qs.push(qReadWord(w, ws)));
+      qs.push(mcq({prompt: 'Quel signe est la chaddah ?', opts: optsFrom('بّ', ['بْ', 'بٌ', 'بِ'], 1), two: 1}));
+      qs.push(mcq({prompt: 'أَبَّ se prononce…', opts: optsFrom('ab-ba', ['aba', 'abba-a', 'ab'])}));
+      pick(ws, 2).forEach(w => qs.push(qHearWord(w, ws)));
+      return shuffle(qs); }
+    case 'hamza':
+      qs.push(mcq({prompt: 'En début de mot, la hamza est portée par…', opts: optsFrom('un alif (أ / إ)', ['un wāw (ؤ)', 'un yā’ sans point (ئ)'])}));
+      qs.push(mcq({prompt: 'Sur quelle lettre est la hamza dans مُؤْمِنُونَ ?', big: 'مُؤْمِنُونَ', bigAr: 1, bigCls: 'med', opts: optsFrom('و (wāw)', ['ا (alif)', 'ى (yā’)'])}));
+      qs.push(mcq({prompt: 'Sur quelle lettre est la hamza dans سُئِلَ ?', big: 'سُئِلَ', bigAr: 1, bigCls: 'med', opts: optsFrom('ى (yā’ sans point)', ['ا (alif)', 'و (wāw)'])}));
+      qs.push(mcq({prompt: 'La hamza, c’est…', opts: optsFrom('un coup de glotte qui bloque le son', ['un « h » soufflé', 'une voyelle longue'])}));
+      ['أَكَلَ', 'إِمَام', 'مُؤْمِنُونَ'].forEach(w => qs.push(qReadWord(w, EX.hamza.map(x => x[0]).concat(['أَخَذَ', 'سَأَلَ']))));
+      qs.push(mcq({prompt: 'Quel est le support de la hamza dans إِمَام ?', big: 'إِمَام', bigAr: 1, bigCls: 'med', opts: optsFrom('ا (alif), sous la lettre', ['و (wāw)', 'ى (yā’)'])}));
+      return shuffle(qs);
+    case 'marbouta':
+      qs.push(qMatch(pick(D.FEM_PAIRS, 4).map(([a, b]) => [a, b, 1, 1]), 'Relie le masculin à son féminin'));
+      pick(D.FEM_MAKE, 3).forEach(([m, f]) => qs.push(mcq({prompt: `Mets au féminin : ${m}`, opts: optsFrom(f, [strip(m) + 'ت', strip(m) + 'ه', strip(m) + 'ا'], 1), two: 1, say: f})));
+      qs.push(mcq({prompt: 'كَلْبَةٌ veut dire…', opts: optsFrom('chienne', ['chien', 'chiens'])}));
+      qs.push(mcq({prompt: 'La lettre avant le ة porte toujours…', opts: optsFrom('une fatha', ['une damma', 'une kassra', 'un soukoun'])}));
+      qs.push(mcq({prompt: 'En fin de phrase, le ة se prononce…', opts: optsFrom('comme un petit « h »', ['« t »', 'on dit « ta »'])}));
+      qs.push(mcq({prompt: 'Un verbe peut-il finir par ة ?', opts: optsFrom('Non', ['Oui'])}));
+      return shuffle(qs);
+    case 'article': {
+      pick(D.ARTICLE, 6).forEach(a => qs.push(qArticle(a)));
+      pick(L.filter(l => l.sm), 4).forEach(l => qs.push(mcq({prompt: `${l.fr} ${l.ar} est une lettre…`, big: l.ar, bigAr: 1, opts: [{t: '☀️ Solaire', ok: l.sm === '☀' ? 1 : 0}, {t: '🌙 Lunaire', ok: l.sm === '☾' ? 1 : 0}], two: 1, say: l.arName, letter: l.id})));
+      return shuffle(qs); }
+    case 'nombres':
+      NUMS.forEach(([d, a, n]) => qs.push(mcq({prompt: 'Quel est ce chiffre ?', big: d, bigAr: 1, opts: optsFrom(n, pick(NUMS.filter(x => x[2] !== n), 3).map(x => x[2])), two: 1, say: a})));
+      return pick(qs, 8);
+    case 'signes':
+      pick(D.SIGNS, 7).forEach(([s, t]) => qs.push(mcq({prompt: 'Que veut dire ce signe ?', big: s, bigAr: 1, bigCls: 'med', qr: 1, opts: optsFrom(t, pick(D.SIGNS.filter(x => x[1] !== t), 3).map(x => x[1]))})));
+      qs.push(mcq({prompt: 'Fin de verset sur un tanwin : on prononce…', opts: optsFrom('la voyelle brève (sans le « n »)', ['le tanwin en entier', 'un soukoun'])}));
+      qs.push(mcq({prompt: 'Un alif placé entre 2 mots (مَا الْقَارِعَة)…', opts: optsFrom('on l’ignore', ['on le lit « a »', 'on le prolonge'])}));
+      return shuffle(qs);
+    case 'division':
+      qs.push(mcq({prompt: 'Combien de sourates compte le Coran ?', opts: optsFrom('114', ['30', '60', '99']), two: 1}));
+      qs.push(mcq({prompt: 'Combien de juz’ ?', opts: optsFrom('30', ['114', '60', '7']), two: 1}));
+      qs.push(mcq({prompt: 'Un juz’ contient combien de hizb ?', opts: optsFrom('2', ['4', '1', '8']), two: 1}));
+      qs.push(mcq({prompt: 'Un rub el-hizb, c’est…', opts: optsFrom('un quart de hizb', ['un demi juz’', 'une sourate'])}));
+      qs.push(mcq({prompt: 'Un verset se dit aussi…', opts: optsFrom('une âya', ['un juz’', 'un hizb'])}));
+      qs.push(mcq({prompt: 'Ce découpage change-t-il la récitation ?', opts: optsFrom('Non, il sert seulement à découper', ['Oui'])}));
+      return shuffle(qs);
+    case 'vocab':
+      pick(D.VOCAB, 5).forEach(([a, f]) => qs.push(mcq({prompt: 'Que veut dire ce mot ?', big: a, bigAr: 1, bigCls: 'med', opts: optsFrom(f, pick(D.VOCAB.filter(x => x[1] !== f), 3).map(x => x[1])), say: a})));
+      pick(D.VOCAB, 3).forEach(([a, f]) => qs.push(mcq({prompt: `Écoute : lequel veut dire « ${f} » ?`, audio: a, opts: optsFrom(a, pick(D.VOCAB.filter(x => x[0] !== a), 3).map(x => x[0]), 1), two: 1})));
+      qs.push(mcq({prompt: 'Quelle est la 1re parole révélée au Prophète ﷺ ?', opts: optsFrom('اِقْرَأْ (lis)', ['اُكْتُبْ (écris)', 'صَلِّ (prie)'])}));
+      qs.push(mcq({prompt: 'Où était le Prophète ﷺ lors de cette révélation ?', opts: optsFrom('Dans la grotte de Hirâ', ['À la Mecque, à la Kaaba', 'À Médine'])}));
+      return shuffle(qs);
+  }
+  return qs;
+}
+function qArticle([w, wa, solar]) {
+  const right = translit(wa); const noun = translitWord(wa.slice(2));
+  const first = TRC[strip(w)[0]] || '';
+  const wrong = solar ? 'al-' + noun.replace(/^(.)\1?/, '$1') : 'a' + first + '-' + noun;
+  return mcq({prompt: `Avec l’article, ${strip(w)} devient ${strip(wa)}. Ça se prononce…`, big: wa, bigAr: 1, bigCls: 'med', opts: optsFrom(right, [wrong, 'el ' + noun]), say: wa, why: solar ? `${LAR[strip(w)[0]].fr} est solaire ☀️ : le lam ne se prononce pas, la lettre est doublée.` : `${(LAR[strip(w)[0]] || {fr: 'Cette lettre'}).fr} est lunaire 🌙 : on prononce le lam.`});
+}
+window.startLessonQuiz = id => { const le = LESSONS.find(x => x.id === id); runSession({title: le.title, qs: lessonQuiz(id), again: () => startLessonQuiz(id), onEnd: (pct, st) => { S.les[id] = Math.max(S.les[id] || 0, st); save(); }}); };
+window.startMix = () => {
+  const done = LESSONS.filter(l => S.les[l.id]).map(l => l.id); const src = done.length ? done : ['l1'];
+  let qs = []; src.forEach(id => qs = qs.concat(lessonQuiz(id)));
+  const pool = L.slice(); qs = qs.concat(pick(pool, 3).map(l => qLetterAudio(l, pool)));
+  runSession({title: 'Révision', qs: pick(qs, 10), again: startMix});
+};
+
+/* ---------- Exercices ---------- */
+const READ_POOL = () => D.READ.flatMap(r => r.w.split(' '));
+const EXOS = [
+  {grp: 'Trouve la lettre (pages 8 à 11)', items: D.FIND.map(f => ({id: 'f_' + f.l, ic: LID[f.l].ar, t: f.name || ('Entoure le ' + LID[f.l].fr), s: 'Touche la lettre dans chaque mot', run: () => findSession(f)}))},
+  {grp: 'Lettres attachées et détachées (page 12)', items: [
+    {id: 'split', ic: 'ي-ق', t: 'Sépare les lettres', s: 'Détache chaque lettre dans l’ordre', run: () => runSession({title: 'Sépare les lettres', qs: D.SPLIT.map(w => qBuild(w, {mode: 'split'})), exId: 'split'})},
+    {id: 'pos', ic: 'ـبـ', t: 'Position des lettres', s: 'Isolée, début, milieu ou fin ?', run: () => runSession({title: 'Position des lettres', qs: D.POSITION.flatMap(w => [qPosition(w), qPosition(w)]), exId: 'pos'})},
+    {id: 'join', ic: 'رسم', t: 'Attache les lettres', s: 'ر + س + م = ?', run: () => runSession({title: 'Attache les lettres', qs: D.JOIN.map(qJoin), exId: 'join'})},
+    {id: 'combine', ic: 'مرس', t: 'Combine م ر س', s: 'Trouve les 6 mots', run: () => combineGame()}
+  ]},
+  {grp: 'Voyelles et signes', items: [
+    {id: 'vow', ic: 'إِنَّ', t: 'Reconnais les voyelles', s: 'Fatha, damma, kassra ou soukoun ?', run: () => runSession({title: 'Les voyelles', qs: D.VOWEL_SENT.split(' ').concat(pick(READ_POOL().filter(hasVowels), 7)).map(qVowel).filter(Boolean), exId: 'vow'})}
+  ]},
+  {grp: 'Lecture (pages 11 à 18)', items: D.READ.map(r => ({id: r.id, ic: r.w.split(' ')[0], t: r.title, s: r.note, run: () => go('read', {id: r.id})}))},
+  {grp: 'Féminin et article (pages 16-17)', items: [
+    {id: 'fem', ic: 'ة', t: 'Masculin → féminin', s: 'Relie et transforme', run: () => runSession({title: 'Le féminin', qs: [qMatch(D.FEM_PAIRS.slice(0, 4).map(([a, b]) => [a, b, 1, 1]), 'Relie le masculin à son féminin'), qMatch(D.FEM_PAIRS.slice(3).map(([a, b]) => [a, b, 1, 1]), 'Relie le masculin à son féminin')].concat(D.FEM_MAKE.map(([m, f]) => mcq({prompt: `Mets au féminin : ${m}`, opts: optsFrom(f, [strip(m) + 'ت', strip(m) + 'ه', strip(m) + 'ا'], 1), two: 1, say: f}))), exId: 'fem'})},
+    {id: 'art', ic: 'ال', t: 'Ajoute l’article défini', s: 'Solaire ou lunaire ?', run: () => runSession({title: 'L’article défini', qs: D.ARTICLE.slice(0, 9).map(qArticle).concat(pick(D.ARTICLE.slice(9), 3).map(qArticle)), exId: 'art'})}
+  ]},
+  {grp: 'Écriture (pages 8 à 10)', items: [{id: 'write', ic: '✍️', t: 'Écris les lettres', s: 'Repasse sur chaque lettre avec le doigt', run: () => go('write', {i: 0})}]},
+  {grp: 'Tout mélangé', items: [{id: 'mix', ic: '🔀', t: 'Grand mélange', s: '15 questions de tous les exercices', run: () => bigMix()}]}
+];
+R.exos = () => `<h2>Exercices</h2><p class="mut small">Tous les exercices de ton PDF, en version interactive.</p>${EXOS.map(g => `<h3>${esc(g.grp)}</h3><div class="list">${g.items.map(it => `<button class="it" data-ex="${it.id}"><span class="ic ar">${esc(it.ic)}</span><span class="tx"><b>${esc(it.t)}</b><span>${esc(it.s)}</span></span>${S.ex[it.id] !== undefined ? `<span class="pill" style="font-size:12px">${S.ex[it.id]} %</span>` : ''}</button>`).join('')}</div>`).join('')}`;
+after.exos = () => $$('[data-ex]').forEach(b => b.onclick = () => { for (const g of EXOS) for (const it of g.items) if (it.id === b.dataset.ex) it.run(); });
+function findSession(f) {
+  const ws = f.w.split(' ');
+  const yes = ws.filter(w => [...f.t].some(c => w.includes(c))), no = ws.filter(w => !yes.includes(w));
+  const sel = shuffle(pick(yes, 8).concat(pick(no, Math.min(no.length, 2))));
+  runSession({title: f.name || 'Entoure le ' + LID[f.l].fr, qs: sel.map(w => qTap(w, f.t, LID[f.l])), exId: 'f_' + f.l});
+}
+function bigMix() {
+  let qs = [];
+  pick(D.FIND, 3).forEach(f => { const w = pick(f.w.split(' ').filter(w => [...f.t].some(c => w.includes(c))), 1)[0]; qs.push(qTap(w, f.t, LID[f.l])); });
+  qs.push(qBuild(pick(D.SPLIT, 1)[0], {mode: 'split'}), qPosition(pick(D.POSITION, 1)[0]), qJoin(pick(D.JOIN, 1)[0]));
+  const rp = READ_POOL().filter(hasVowels); pick(rp, 3).forEach(w => qs.push(qReadWord(w, rp))); pick(rp, 2).forEach(w => qs.push(qHearWord(w, rp)));
+  qs.push(qVowel(pick(rp, 1)[0]), qArticle(pick(D.ARTICLE, 1)[0]));
+  pick(L, 2).forEach(l => qs.push(qLetterAudio(l, L)));
+  runSession({title: 'Grand mélange', qs: shuffle(qs.filter(Boolean)), exId: 'mix'});
+}
+R.read = ({id}) => {
+  const r = D.READ.find(x => x.id === id); const ws = r.w.split(' ');
+  return `${backBtn(esc(r.title))}<p class="mut small">${esc(r.note)} Touche un mot pour l’écouter.</p>
+  <div class="row" style="margin:8px 0"><button class="btn sec" id="rdAll" style="flex:1">▶ Tout écouter</button><button class="btn sec" id="rdTr" style="flex:1">${S.set.tr ? 'Cacher' : 'Voir'} la lecture</button></div>
+  <div class="chips">${ws.map((w, i) => `<button class="chip" data-say="${esc(w)}" data-i="${i}"><span class="ar">${esc(w)}</span>${S.set.tr && hasVowels(w) ? `<small>${esc(translit(w))}</small>` : ''}</button>`).join('')}</div>
+  <button class="btn big" style="margin-top:14px" onclick="readQuiz('${id}')">Quiz : lis et écoute ✏️</button>`;
+};
+after.read = ({id}) => {
+  $('#rdTr').onclick = () => { S.set.tr = S.set.tr ? 0 : 1; save(); render(); };
+  $('#rdAll').onclick = async () => { stopAudio(); const tok = ++seq; for (const c of $$('.chips .chip')) { c.classList.add('on'); c.scrollIntoView({block: 'nearest', behavior: 'smooth'}); await say(c.dataset.say); c.classList.remove('on'); if (seq !== tok) return; await new Promise(r => setTimeout(r, 250)); if (seq !== tok) return; } };
+};
+window.readQuiz = id => {
+  const r = D.READ.find(x => x.id === id); const ws = r.w.split(' '); const voc = ws.filter(hasVowels);
+  let qs = pick(ws, 4).map(w => qHearWord(w, ws));
+  if (voc.length > 4) qs = qs.concat(pick(voc, 4).map(w => qReadWord(w, voc)));
+  if (r.star >= 1 && voc.length) qs = qs.concat(pick(voc, 2).map(qVowel).filter(Boolean));
+  runSession({title: r.title, qs: shuffle(qs), exId: id});
+};
+
+/* ---------- Séance (moteur des exercices) ---------- */
+let SES = null;
+function runSession({title, qs, exId, onEnd, again}) {
+  stopAudio();
+  SES = {title, queue: qs.slice(), total: qs.length, orig: qs.length, done: 0, good: 0, exId, onEnd, again, cur: null};
+  $('#session').hidden = false; nextQ();
+}
+function closeSession() { stopAudio(); $('#session').hidden = true; SES = null; render(); }
+window.closeSession = closeSession;
+function nextQ() {
+  if (!SES.queue.length) return endSession();
+  SES.cur = SES.queue.shift(); SES.answered = false;
+  const q = SES.cur; const el = $('#session');
+  el.innerHTML = `<div class="top"><button class="x" onclick="closeSession()">✕</button><div class="bar"><i style="width:${SES.done / SES.total * 100}%"></i></div></div><div class="body pop" id="qb"></div><div class="foot" id="qf"></div>`;
+  ({mcq: rMcq, tap: rTap, build: rBuild, match: rMatch})[q.type](q, $('#qb'), $('#qf')); fitWords($('#qb'));
+}
+function answer(ok, msg, detail, sayText) {
+  if (SES.answered) return; SES.answered = true;
+  const q = SES.cur, key = SES.done;
+  if (!q._retry) { if (ok) SES.good++; }
+  if (q.letter) letterScore(q.letter, ok ? 1 : -1);
+  if (ok) { SES.done++; fx('ok'); } else { fx('ko'); if (!q._retry) { const c = Object.assign({}, q, {_retry: 1}); SES.queue.push(c); SES.total++; } else SES.done++; }
+  if (!ok && q._retry) {/* deuxième erreur : on passe */}
+  const f = $('#qf'); f.className = 'foot ' + (ok ? 'ok' : 'ko');
+  const praise = ['Bravo !', 'Excellent !', 'Parfait !', 'Super !', 'Bien joué !'];
+  f.innerHTML = `<div class="fb">${ok ? '✅ ' + praise[rnd(praise.length)] : '❌ ' + (msg || 'Pas tout à fait…')}${detail ? `<small>${detail}</small>` : ''}</div><div class="row">${sayText ? `<button class="say sm" data-say="${esc(sayText)}">🔊</button>` : ''}<button class="btn big" id="qNext" style="flex:1">Continuer</button></div>`;
+  $('#qNext').onclick = nextQ;
+  $('.top .bar i').style.width = (SES.done / SES.total * 100) + '%';
+  if (sayText) say(sayText);
+}
+function endSession() {
+  const pct = Math.round(SES.good / Math.max(1, SES.orig) * 100);
+  const st = pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+  const xp = 5 + SES.good * 2; addXP(xp);
+  if (SES.exId) S.ex[SES.exId] = Math.max(S.ex[SES.exId] || 0, pct);
+  if (SES.onEnd) SES.onEnd(pct, st);
+  save(); fx('end');
+  $('#session').innerHTML = `<div class="body end pop"><div class="em">${st === 3 ? '🏆' : st === 2 ? '🎉' : st === 1 ? '👍' : '💪'}</div><h2>${st === 3 ? 'Sans faute !' : st >= 1 ? 'Bien joué !' : 'Continue, tu progresses !'}</h2>
+    <div class="stars">${starsHTML(st)}</div><p style="font-size:18px">${pct} % de bonnes réponses du premier coup</p><p class="pill" style="display:inline-flex">⭐ +${xp} XP</p></div>
+    <div class="foot"><div class="row"><button class="btn sec" style="flex:1" id="eAgain">Recommencer</button><button class="btn" style="flex:1" onclick="closeSession()">Terminer</button></div></div>`;
+  const s = SES; $('#eAgain').onclick = () => { const id = s.exId; closeSession(); if (s.again) s.again(); else retryLast(s); };
+}
+// réduit la taille d'un mot trop large pour l'écran
+function fitWords(root) {
+  requestAnimationFrame(() => $$('.word', root).forEach(w => { const max = w.parentElement.clientWidth - 8; let fs = parseFloat(getComputedStyle(w).fontSize); while (w.offsetWidth > max && fs > 22) { fs -= 3; w.style.fontSize = fs + 'px'; } }));
+}
+function retryLast(s) {
+  // relance la même catégorie
+  if (s.exId) { for (const g of EXOS) for (const it of g.items) if (it.id === s.exId) return it.run(); for (const r of D.READ) if (r.id === s.exId) return readQuiz(r.id); }
+  const le = LESSONS.find(l => l.title === s.title); if (le) return startLessonQuiz(le.id);
+  startMix();
+}
+// QCM
+function rMcq(q, b, f) {
+  b.innerHTML = `<div class="prompt">${esc(q.prompt)}</div>
+    ${q.audio ? `<div style="text-align:center;margin:12px 0 20px"><button class="say" id="qSay">🔊</button><div class="mut small" style="margin-top:6px">Touche pour réécouter</div></div>` : ''}
+    ${q.big ? `<div class="qbig ${q.qr ? 'qr' : 'ar'} ${q.bigCls || ''}">${esc(q.big)}</div>` : ''}${q.html ? `<div style="text-align:center;margin:6px 0 14px">${q.html}</div>` : ''}
+    <div class="opts ${q.two ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${o.ar ? 'ar' : ''} ${o.qr ? 'qr' : ''}" data-i="${i}" ${o.qr ? 'style="font-size:24px;line-height:1.9"' : ''}>${esc(o.t)}</button>`).join('')}</div>`;
+  f.innerHTML = `<div class="mut small" style="text-align:center">Touche la bonne réponse</div>`;
+  if (q.audio) { const s = $('#qSay'); s.onclick = () => say(q.audio, {btn: s}); setTimeout(() => say(q.audio, {btn: s}), 250); }
+  $$('.opt', b).forEach(btn => btn.onclick = () => {
+    if (SES.answered) return; const o = q.opts[+btn.dataset.i];
+    $$('.opt', b).forEach((x, i) => { x.disabled = true; if (q.opts[i].ok) x.classList.add('good'); });
+    if (!o.ok) { btn.classList.add('bad'); btn.classList.add('shake'); }
+    const right = q.opts.find(x => x.ok);
+    answer(!!o.ok, 'La bonne réponse : ' + right.t, q.why || '', q.say || (q.audio ? null : null));
+  });
+}
+// Touche la lettre dans le mot
+function rTap(q, b, f) {
+  const U = units(q.word); const targets = new Set(U.map((u, i) => i).filter(i => q.tset.includes(U[i].b)));
+  const sel = new Set();
+  b.innerHTML = `<div class="prompt">Touche ${q.tset.length > 1 && q.name.id === 'ta' ? 'les ت et ة' : 'le ' + esc(q.name.fr) + ' <span class="ar" style="font-size:26px">' + q.name.ar + '</span>'} dans ce mot</div>
+    <div style="text-align:center;margin:20px 0"><div class="word ar tap" id="tw">${wordSpans(q.word)}</div></div>
+    <button class="btn sec big" id="tNone">🚫 Il n’y en a pas dans ce mot</button>`;
+  f.innerHTML = `<button class="btn big" id="tOk" disabled>Valider</button>`;
+  const check = none => {
+    const ok = none ? targets.size === 0 : (sel.size === targets.size && [...sel].every(i => targets.has(i)));
+    $$('#tw span[data-i]').forEach(s => { const i = +s.dataset.i; s.classList.remove('sel'); if (targets.has(i)) s.classList.add(sel.has(i) ? 'good' : 'miss'); else if (sel.has(i)) s.classList.add('miss'); });
+    $('#tw').classList.remove('tap'); $('#tNone').disabled = true;
+    const n = targets.size;
+    answer(ok, n ? `Il y en avait ${n} (en vert / en pointillé).` : 'Ce mot n’en contient pas !', n === 0 && ok ? 'Bien vu, piège évité.' : '', q.word);
+    letterScore(q.name.id, ok ? 1 : -1);
+  };
+  $$('#tw span[data-i]').forEach(s => s.onclick = () => { if (SES.answered) return; const i = +s.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); s.classList.toggle('sel'); $('#tOk').disabled = !sel.size; });
+  $('#tOk').onclick = () => check(false);
+  $('#tNone').onclick = () => check(true);
+}
+// Construire / détacher un mot
+function rBuild(q, b, f) {
+  const target = [...strip(q.word)].filter(isLetter);
+  const extra = pick(L.map(l => l.ar).filter(c => !target.includes(c)), q.mode === 'split' ? 2 : 2);
+  const pool = shuffle(target.concat(extra).map((c, i) => ({c, i})));
+  const built = [];
+  const split = q.mode === 'split';
+  b.innerHTML = `<div class="prompt">${split ? 'Détache les lettres de ce mot, dans l’ordre (on commence à droite !)' : 'Construis le mot : <b>« ' + esc(q.meaning) + ' »</b>'}</div>
+    ${split ? `<div class="qbig ar med">${esc(q.word)}</div>` : `<div style="text-align:center"><button class="say sm" data-say="${esc(q.word)}">🔊</button></div>`}
+    <div class="built ar ${split ? 'split' : ''}" id="bd"></div>
+    <div class="tiles">${pool.map((p, k) => `<button class="lt ar" data-k="${k}">${p.c}</button>`).join('')}</div>
+    <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo">↩️ Effacer la dernière</button></div>`;
+  f.innerHTML = `<button class="btn big" id="bOk" disabled>Valider</button>`;
+  const draw = () => { $('#bd').innerHTML = split ? built.map(k => `<span>${pool[k].c}</span>`).join('') : esc(built.map(k => pool[k].c).join('')); $('#bOk').disabled = built.length !== target.length; };
+  $$('.lt', b).forEach(t => t.onclick = () => { if (SES.answered || built.length >= target.length) return; built.push(+t.dataset.k); t.classList.add('used'); draw(); });
+  $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
+  $('#bOk').onclick = () => {
+    const got = built.map(k => pool[k].c).join(''); const ok = got === target.join('');
+    answer(ok, 'La bonne réponse :', `<span class="ar" style="font-size:30px">${split ? target.join(' - ') : esc(strip(q.word))}</span>`, q.word);
+  };
+  if (!split) setTimeout(() => say(q.word), 300);
+}
+// Relier
+function rMatch(q, b, f) {
+  const left = q.pairs.map((p, i) => ({t: p[0], i, ar: p[2]})), right = shuffle(q.pairs.map((p, i) => ({t: p[1], i, ar: p[3]})));
+  let selL = null, errors = 0, done = 0;
+  b.innerHTML = `<div class="prompt">${esc(q.prompt)}</div><div class="match"><div class="col">${shuffle(left).map(x => `<button class="opt ${x.ar ? 'ar' : ''}" data-s="l" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div class="col">${right.map(x => `<button class="opt ${x.ar ? 'ar' : ''}" data-s="r" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  f.innerHTML = `<div class="mut small" style="text-align:center">Touche un élément de chaque colonne</div>`;
+  let selR = null;
+  const tryPair = () => {
+    if (!selL || !selR) return;
+    if (selL.dataset.i === selR.dataset.i) { [selL, selR].forEach(x => { x.classList.remove('sel'); x.classList.add('good', 'done'); }); fx('flip'); const w = q.pairs[+selL.dataset.i]; say(w[2] ? w[1] : w[0]); done++; }
+    else { errors++; const a = selL, c = selR; [a, c].forEach(x => x.classList.add('bad', 'shake')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'shake', 'sel')), 450); }
+    selL = selR = null;
+    if (done === q.pairs.length) setTimeout(() => answer(errors <= 1, `${errors} erreurs`, errors <= 1 ? '' : 'Réessaie un peu plus tard.'), 400);
+  };
+  $$('.opt', b).forEach(x => x.onclick = () => { if (x.dataset.s === 'l') { if (selL) selL.classList.remove('sel'); selL = x; } else { if (selR) selR.classList.remove('sel'); selR = x; } x.classList.add('sel'); tryPair(); });
+}
+
+/* ---------- Combiner م ر س ---------- */
+function combineGame() {
+  const C = D.COMBINE; const found = new Set(); let cur = [];
+  $('#session').hidden = false; SES = {title: 'Combine', exId: 'combine'};
+  const draw = () => {
+    $('#session').innerHTML = `<div class="top"><button class="x" onclick="closeSession()">✕</button><b style="flex:1">Combine ${C.letters.join(' + ')}</b><span class="pill">${found.size} / ${C.words.length}</span></div>
+    <div class="body"><p class="prompt">Forme ${C.words.length} mots différents avec ces 3 lettres (chaque lettre une fois).</p>
+    <div class="built ar">${esc(cur.join(''))}</div>
+    <div class="tiles">${C.letters.map((c, k) => `<button class="lt ar ${cur.includes(c) ? 'used' : ''}" data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:18px">${C.words.map(w => `<span class="chip ${found.has(w) ? 'on' : ''}"><span class="ar">${found.has(w) ? w : '؟'}</span></span>`).join('')}</div></div>
+    <div class="foot"><div class="row"><button class="btn sec" style="flex:1" id="cClr">Effacer</button><button class="btn" style="flex:1" id="cEnd">${found.size === C.words.length ? 'Terminer 🎉' : 'Abandonner'}</button></div></div>`;
+    $$('.lt').forEach(t => t.onclick = () => { cur.push(t.dataset.c); if (cur.length === 3) { const w = cur.join(''); if (C.words.includes(w) && !found.has(w)) { found.add(w); fx('ok'); say(w); addXP(2); } else if (found.has(w)) toast('Déjà trouvé !'); else fx('ko'); setTimeout(() => { cur = []; draw(); }, 500); } draw(); });
+    $('#cClr').onclick = () => { cur = []; draw(); };
+    $('#cEnd').onclick = () => { S.ex.combine = Math.max(S.ex.combine || 0, Math.round(found.size / C.words.length * 100)); save(); if (found.size < C.words.length) { modal(`<h2>Les ${C.words.length} mots</h2>${exChips(C.words.map(w => [w, '']))}<button class="btn big" onclick="this.closest('.modal').remove()">OK</button>`); } closeSession(); };
+  };
+  draw();
+}
+
+/* ---------- Écriture ---------- */
+R.write = ({i}) => {
+  const l = L[i];
+  return `${backBtn('Écris les lettres')}<div class="row" style="justify-content:space-between;margin:6px 0"><button class="pill" ${i ? '' : 'disabled'} onclick="go2write(${i - 1})">◀</button><b>${esc(l.fr)} ${S.written[l.id] ? '✅' : ''}</b><button class="pill" ${i < 27 ? '' : 'disabled'} onclick="go2write(${i + 1})">▶</button></div>
+  <p class="mut small" style="text-align:center">Repasse sur la lettre grise avec ton doigt (on écrit de droite à gauche).</p>
+  <div class="trace"><canvas id="cvG"></canvas><canvas id="cvD"></canvas></div>
+  <div class="row" style="margin-top:14px"><button class="btn sec" style="flex:1" id="wClr">Effacer</button><button class="say sm" data-say="${esc(l.arName)}">🔊</button><button class="btn" style="flex:1" id="wChk">Vérifier</button></div>
+  <h3>Toutes les lettres</h3><div class="lgrid">${L.map((x, k) => `<button class="ar" onclick="go2write(${k})" style="${k === i ? 'border-color:var(--g);background:var(--gl)' : ''}">${x.ar}<i class="${S.written[x.id] ? 'l2' : ''}"></i></button>`).join('')}</div>`;
+};
+window.go2write = i => { stack[stack.length - 1].p = {i}; render(); };
+after.write = ({i}) => {
+  const l = L[i]; const g = $('#cvG'), d = $('#cvD'); const box = g.parentElement.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+  const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+  [g, d].forEach(c => { c.width = W; c.height = H; });
+  const gx = g.getContext('2d'), dx = d.getContext('2d');
+  const fs = Math.round(H * 0.62);
+  gx.font = `${fs}px Naskh, "Noto Naskh Arabic", "Geeza Pro", serif`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = '#d9d2c3'; gx.direction = 'rtl';
+  const drawGhost = () => { gx.clearRect(0, 0, W, H); gx.fillText(l.ar, W / 2, H * 0.52); };
+  drawGhost(); if (document.fonts) document.fonts.ready.then(drawGhost);
+  dx.lineWidth = 16 * dpr; dx.lineCap = dx.lineJoin = 'round'; dx.strokeStyle = '#0f6b5a';
+  let drawing = false, last = null;
+  const pt = e => { const r = d.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+  d.onpointerdown = e => { drawing = true; last = pt(e); d.setPointerCapture(e.pointerId); dx.beginPath(); dx.arc(last[0], last[1], 8 * dpr, 0, 7); dx.fillStyle = '#0f6b5a'; dx.fill(); };
+  d.onpointermove = e => { if (!drawing) return; const p = pt(e); dx.beginPath(); dx.moveTo(last[0], last[1]); dx.lineTo(p[0], p[1]); dx.stroke(); last = p; };
+  d.onpointerup = d.onpointercancel = () => { drawing = false; };
+  $('#wClr').onclick = () => dx.clearRect(0, 0, W, H);
+  $('#wChk').onclick = () => {
+    // compare le tracé à la lettre (élargie)
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d');
+    mx.font = gx.font; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.direction = 'rtl'; mx.fillStyle = '#000'; mx.strokeStyle = '#000'; mx.lineWidth = 22 * dpr; mx.lineJoin = 'round';
+    mx.strokeText(l.ar, W / 2, H * 0.52); mx.fillText(l.ar, W / 2, H * 0.52);
+    const M = mx.getImageData(0, 0, W, H).data, Dd = dx.getImageData(0, 0, W, H).data;
+    const g0 = document.createElement('canvas'); g0.width = W; g0.height = H; const g0x = g0.getContext('2d'); g0x.font = gx.font; g0x.textAlign = 'center'; g0x.textBaseline = 'middle'; g0x.direction = 'rtl'; g0x.fillText(l.ar, W / 2, H * 0.52);
+    const G = g0x.getImageData(0, 0, W, H).data;
+    let drawn = 0, inside = 0, glyph = 0, covered = 0;
+    // tracé dilaté pour mesurer la couverture
+    const dd = document.createElement('canvas'); dd.width = W; dd.height = H; const ddx = dd.getContext('2d'); ddx.filter = 'none'; ddx.drawImage(d, 0, 0); ddx.globalCompositeOperation = 'source-over';
+    for (let k = 3; k < M.length; k += 16) { const a = Dd[k] > 0; if (a) { drawn++; if (M[k] > 0) inside++; } if (G[k] > 0) { glyph++; } }
+    // couverture : pixels de la lettre proches d'un trait
+    const step = Math.max(2, Math.round(4 * dpr)), rad = Math.round(14 * dpr);
+    const Dimg = Dd; let near = 0, tot = 0;
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) { const k = (y * W + x) * 4 + 3; if (G[k] > 0) { tot++; let hit = false; for (let oy = -rad; oy <= rad && !hit; oy += step) for (let ox = -rad; ox <= rad && !hit; ox += step) { const yy = y + oy, xx = x + ox; if (yy >= 0 && yy < H && xx >= 0 && xx < W && Dimg[(yy * W + xx) * 4 + 3] > 0) hit = true; } if (hit) near++; } }
+    const prec = drawn ? inside / drawn : 0, cov = tot ? near / tot : 0;
+    if (!drawn) return toast('Dessine d’abord la lettre avec ton doigt.');
+    if (prec > 0.75 && cov > 0.6) { fx('ok'); if (!S.written[l.id]) { S.written[l.id] = 1; addXP(3); } save(); toast('✅ Bien écrit ! ' + l.fr); setTimeout(() => go2write(Math.min(27, i + 1)), 900); }
+    else { fx('ko'); toast(prec <= 0.75 ? 'Tu es sorti de la lettre, réessaie.' : 'Il manque une partie de la lettre.'); }
+  };
+};
+
+/* ---------- Jeux ---------- */
+R.jeux = () => `<h2>Jeux</h2><div class="list">
+  <button class="it" onclick="go('memory')"><span class="ic">🃏</span><span class="tx"><b>Memory de l’alphabet</b><span>Retourne les cartes et trouve les paires</span></span></button>
+  <button class="it" onclick="go('ecoute')"><span class="ic">👂</span><span class="tx"><b>Écoute et trouve</b><span>La voix dit une lettre ou une syllabe : vite, touche-la !</span></span>${S.games.ec_l ? `<span class="pill">🏆 ${S.games.ec_l}</span>` : ''}</button>
+  <button class="it" onclick="go('formes')"><span class="ic">🧩</span><span class="tx"><b>Les 4 formes</b><span>Relie chaque forme à sa lettre ou à sa position</span></span>${S.games.fo ? `<span class="pill">🏆 ${S.games.fo} s</span>` : ''}</button>
+  <button class="it" onclick="buildGame()"><span class="ic">🔨</span><span class="tx"><b>Construis le mot</b><span>Assemble les lettres dans le bon ordre</span></span>${S.ex.build !== undefined ? `<span class="pill">${S.ex.build} %</span>` : ''}</button>
+  <button class="it" onclick="combineGame()"><span class="ic">🔀</span><span class="tx"><b>Défi م ر س</b><span>6 mots avec 3 lettres</span></span></button></div>`;
+// Memory
+let MEM = {mode: 'nom', n: 6};
+R.memory = () => `${backBtn('Memory')}
+  <div class="seg" id="mMode">${[['nom', 'Lettre ↔ nom'], ['forme', 'Isolée ↔ début'], ['son', 'Lettre ↔ son']].map(([k, t]) => `<button data-k="${k}" class="${MEM.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="seg" id="mN" style="margin-top:6px">${[6, 8, 10].map(n => `<button data-n="${n}" class="${MEM.n === n ? 'on' : ''}">${n} paires</button>`).join('')}</div>
+  <div class="hud"><span id="mMoves">Coups : 0</span><span id="mBest">${S.games['mem_' + MEM.mode + MEM.n] ? '🏆 ' + S.games['mem_' + MEM.mode + MEM.n] + ' coups' : ''}</span><span id="mTime">0 s</span></div>
+  <div class="mem" id="mem" style="grid-template-columns:repeat(4,1fr)"></div>
+  <button class="btn sec big" style="margin-top:14px" onclick="render()">🔄 Nouvelle partie</button>`;
+after.memory = () => {
+  $$('#mMode button').forEach(b => b.onclick = () => { MEM.mode = b.dataset.k; render(); });
+  $$('#mN button').forEach(b => b.onclick = () => { MEM.n = +b.dataset.n; render(); });
+  const pool = MEM.mode === 'forme' ? L.filter(l => l.join) : L;
+  const ls = pick(pool, MEM.n);
+  const cards = shuffle(ls.flatMap(l => {
+    if (MEM.mode === 'nom') return [{k: l.id, f: l.ar, ar: 1, s: l.arName}, {k: l.id, f: l.fr}];
+    if (MEM.mode === 'forme') return [{k: l.id, f: l.ar, ar: 1, s: l.arName}, {k: l.id, f: form(l, 1), ar: 1, s: l.arName}];
+    return [{k: l.id, f: l.ar, ar: 1}, {k: l.id, f: '🔊', s: l.arName, snd: 1}];
+  }));
+  const el = $('#mem'); if (MEM.n === 10) el.style.gridTemplateColumns = 'repeat(5,1fr)';
+  el.innerHTML = cards.map((c, i) => `<div class="mc" data-i="${i}"><div class="back">✦</div><div class="face ${c.ar ? 'ar' : ''}" style="${c.snd ? 'font-size:34px' : ''}">${esc(c.f)}</div></div>`).join('');
+  let open = [], lock = false, moves = 0, pairs = 0, t0 = 0, timer = null;
+  const tick = () => { if ($('#mTime')) $('#mTime').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; else clearInterval(timer); };
+  $$('.mc', el).forEach(c => c.onclick = () => {
+    const i = +c.dataset.i, cd = cards[i];
+    if (lock || c.classList.contains('flip')) { if (cd.snd && c.classList.contains('flip')) say(cd.s); return; }
+    if (!t0) { t0 = Date.now(); timer = setInterval(tick, 1000); }
+    c.classList.add('flip'); fx('flip');
+    if (cd.s && (MEM.mode !== 'son' || cd.snd)) say(cd.s);
+    open.push(i);
+    if (open.length === 2) {
+      moves++; $('#mMoves').textContent = 'Coups : ' + moves;
+      const [a, b] = open; open = [];
+      if (cards[a].k === cards[b].k) {
+        pairs++; setTimeout(() => { $$('.mc', el).filter(x => [a, b].includes(+x.dataset.i)).forEach(x => x.classList.add('done')); fx('ok'); letterScore(cards[a].k, 1); }, 350);
+        if (pairs === MEM.n) { clearInterval(timer); const key = 'mem_' + MEM.mode + MEM.n; const best = S.games[key]; if (!best || moves < best) S.games[key] = moves; addXP(5 + MEM.n); save();
+          setTimeout(() => { fx('end'); modal(`<div class="end"><div class="em">🎉</div><h2>Bravo !</h2><p>${MEM.n} paires en <b>${moves} coups</b> et ${Math.round((Date.now() - t0) / 1000)} s.</p>${!best || moves < best ? '<p class="pill" style="display:inline-flex">🏆 Nouveau record !</p>' : `<p class="mut">Record : ${best} coups</p>`}<button class="btn big" onclick="this.closest('.modal').remove();render()">Rejouer</button></div>`); }, 800); }
+      } else { lock = true; setTimeout(() => { $$('.mc', el).filter(x => [a, b].includes(+x.dataset.i)).forEach(x => x.classList.remove('flip')); lock = false; }, 1000); }
+    }
+  });
+};
+// Écoute et trouve
+let ECO = {mode: 'l'};
+R.ecoute = () => `${backBtn('Écoute et trouve')}
+  <div class="seg" id="eMode">${[['l', 'Lettres'], ['s', 'Syllabes'], ['m', 'Mots']].map(([k, t]) => `<button data-k="${k}" class="${ECO.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="card" style="text-align:center;margin-top:14px" id="eBox"><p>La voix dit ${ECO.mode === 'l' ? 'une lettre' : ECO.mode === 's' ? 'une syllabe (ba, bi, bou…)' : 'un mot'}. Touche la bonne réponse le plus vite possible. <b>60 secondes</b> !</p>
+  <p class="mut">Record : ${S.games['ec_' + ECO.mode] || 0} points</p><button class="btn big" id="eGo">C’est parti ▶</button></div>`;
+after.ecoute = () => {
+  $$('#eMode button').forEach(b => b.onclick = () => { ECO.mode = b.dataset.k; render(); });
+  $('#eGo').onclick = () => {
+    let score = 0, combo = 0, left = 60, cur = null, busy = false; const box = $('#eBox');
+    const rp = READ_POOL().filter(hasVowels).concat(D.WORDS.map(w => w[0]));
+    const gen = () => {
+      if (ECO.mode === 'l') { const l = pick(L, 1)[0]; return {s: l.arName, ok: l.ar, opts: shuffle([l.ar].concat(pick(L.filter(x => x !== l), 3).map(x => x.ar))), letter: l.id}; }
+      if (ECO.mode === 's') { const l = pick(L.slice(1), 1)[0]; const v = 'aiu'[rnd(3)]; const s = syl(l, v); const o = ['a', 'i', 'u'].filter(x => x !== v).map(x => syl(l, x)); const l2 = pick(L.slice(1).filter(x => x !== l), 1)[0]; o.push(syl(l2, v)); return {s, ok: s, opts: shuffle([s].concat(o)), letter: l.id}; }
+      const w = pick(rp, 1)[0]; return {s: w, ok: w, opts: shuffle([w].concat(pick(rp.filter(x => strip(x) !== strip(w)), 3)))};
+    };
+    const show = () => {
+      cur = gen(); busy = false;
+      box.innerHTML = `<div class="timer"><i id="eT" style="width:${left / 60 * 100}%"></i></div><div class="hud"><span>⭐ ${score}</span><span>${combo >= 3 ? '🔥 x' + (1 + Math.floor(combo / 3)) : ''}</span><span id="eS">${left} s</span></div>
+        <button class="say" id="eSay">🔊</button><div class="opts two" style="margin-top:18px">${cur.opts.map((o, i) => `<button class="opt ar" data-i="${i}" style="font-size:${ECO.mode === 'm' ? 28 : 40}px">${esc(o)}</button>`).join('')}</div>`;
+      $('#eSay').onclick = () => say(cur.s, {btn: $('#eSay')}); say(cur.s, {btn: $('#eSay')});
+      $$('.opt', box).forEach(b => b.onclick = () => {
+        if (busy) return; busy = true; const o = cur.opts[+b.dataset.i];
+        if (o === cur.ok) { combo++; score += 1 + Math.floor(combo / 3); b.classList.add('good'); fx('ok'); if (cur.letter) letterScore(cur.letter, 1); setTimeout(show, 350); }
+        else { combo = 0; b.classList.add('bad'); $$('.opt', box).forEach((x, i) => { if (cur.opts[i] === cur.ok) x.classList.add('good'); }); fx('ko'); if (cur.letter) letterScore(cur.letter, -1); setTimeout(show, 1100); }
+      });
+    };
+    const iv = setInterval(() => {
+      if (!$('#eBox')) return clearInterval(iv);
+      left--; const t = $('#eS'); if (t) t.textContent = left + ' s'; const tb = $('#eT'); if (tb) tb.style.width = left / 60 * 100 + '%';
+      if (left <= 0) { clearInterval(iv); stopAudio(); const key = 'ec_' + ECO.mode, best = S.games[key] || 0; if (score > best) S.games[key] = score; addXP(Math.min(30, score)); save(); fx('end');
+        box.innerHTML = `<div class="end" style="padding:10px"><div class="em">${score > best ? '🏆' : '⏱️'}</div><h2>${score} points</h2><p>${score > best ? 'Nouveau record !' : 'Record : ' + best}</p><button class="btn big" onclick="render()">Rejouer</button></div>`; }
+    }, 1000);
+    show();
+  };
+};
+// Les 4 formes
+R.formes = () => `${backBtn('Les 4 formes')}<div class="card" id="foBox" style="text-align:center"><p>8 manches : relie chaque <b>forme</b> à sa lettre, ou à sa <b>position</b> dans le mot (isolée, début, milieu, fin). Le plus vite possible !</p><p class="mut">Record : ${S.games.fo ? S.games.fo + ' s' : '—'}</p><button class="btn big" id="foGo">C’est parti ▶</button></div>`;
+after.formes = () => {
+  $('#foGo').onclick = () => {
+    let round = 0, errors = 0; const t0 = Date.now(); const box = $('#foBox');
+    const next = () => {
+      round++; if (round > 8) {
+        const t = Math.round((Date.now() - t0) / 1000) + errors * 3; const best = S.games.fo; if (!best || t < best) S.games.fo = t; addXP(12); save(); fx('end');
+        box.innerHTML = `<div class="end" style="padding:10px"><div class="em">${!best || t < best ? '🏆' : '🧩'}</div><h2>${t} s</h2><p class="mut">(${errors} erreur${errors > 1 ? 's' : ''} = +${errors * 3} s)</p><p>${!best || t < best ? 'Nouveau record !' : 'Record : ' + best + ' s'}</p><button class="btn big" onclick="render()">Rejouer</button></div>`; return;
+      }
+      let pairs;
+      if (round % 2) { pairs = pick(L.filter(l => l.join), 4).map(l => { const p = 1 + rnd(3); return [form(l, p), l.fr, l]; }); }
+      else { const l = pick(L.filter(l => l.join && !'بتثنيف'.includes(l.ar)), 1)[0]; pairs = [0, 1, 2, 3].map(p => [form(l, p), POS[p], l]); }
+      const right = shuffle(pairs.map((p, i) => ({t: p[1], i})));
+      box.innerHTML = `<div class="hud"><span>Manche ${round} / 8</span><span>❌ ${errors}</span></div><p class="prompt" style="margin-top:0">${round % 2 ? 'Relie chaque forme à sa lettre' : `Les 4 formes de ${pairs[0][2].fr} : relie chaque forme à sa position`}</p>
+        <div class="match"><div class="col">${shuffle(pairs.map((p, i) => ({t: p[0], i}))).map(x => `<button class="opt ar" data-s="l" data-i="${x.i}" style="font-size:40px">${x.t}</button>`).join('')}</div><div class="col">${right.map(x => `<button class="opt" data-s="r" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+      let sl = null, sr = null, done = 0;
+      $$('.opt', box).forEach(x => x.onclick = () => {
+        if (x.dataset.s === 'l') { if (sl) sl.classList.remove('sel'); sl = x; } else { if (sr) sr.classList.remove('sel'); sr = x; }
+        x.classList.add('sel');
+        if (sl && sr) {
+          if (sl.dataset.i === sr.dataset.i) { [sl, sr].forEach(y => { y.classList.remove('sel'); y.classList.add('good', 'done'); }); fx('flip'); say(pairs[+sl.dataset.i][2].arName); done++; if (done === 4) setTimeout(next, 500); }
+          else { errors++; fx('ko'); const a = sl, b = sr; [a, b].forEach(y => y.classList.add('bad', 'shake')); setTimeout(() => [a, b].forEach(y => y.classList.remove('bad', 'shake', 'sel')), 400); }
+          sl = sr = null;
+        }
+      });
+    };
+    next();
+  };
+};
+// Construis le mot
+window.buildGame = () => { const ws = pick(D.WORDS, 8); runSession({title: 'Construis le mot', qs: ws.map(([w, m]) => qBuild(w, {meaning: m})), exId: 'build', again: buildGame}); };
+
+/* ---------- Coran ---------- */
+R.coran = () => `<h2>Coran & prières</h2><p class="mut small">Fatiha et Al-Ikhlâs récitées par cheikh Al-Husary (lent, idéal pour apprendre). Le reste en voix de synthèse.</p>
+  <div class="list">${D.QURAN.map(s => `<button class="it" onclick="go('surah',{id:'${s.id}'})"><span class="ic qr" style="font-size:18px">${s.v[0][3] ? '📖' : '🤲'}</span><span class="tx"><b>${esc(s.title)} <span class="qr" style="font-weight:400">${esc(s.ar)}</span></b><span>${esc(s.sub)} · ${s.v.length} lignes</span></span>${S.quran[s.id] ? '<span class="pill">✅ appris</span>' : ''}</button>`).join('')}</div>
+  <button class="it card" style="width:100%;text-align:left" onclick="openLesson('signes')">📕 <b>Règles du Coran</b> <span class="mut small">— signes de pause, fin de verset</span></button>`;
+let QV = {hide: false, rep: 1};
+R.surah = ({id}) => {
+  const s = D.QURAN.find(x => x.id === id);
+  return `${backBtn(esc(s.title))}
+  <div class="row" style="margin:8px 0"><button class="btn" id="qAll" style="flex:1">▶ Tout écouter</button><button class="btn sec" id="qStop">■</button></div>
+  <div class="seg" id="qRep">${[1, 3, 5].map(n => `<button data-n="${n}" class="${QV.rep === n ? 'on' : ''}">Répéter ×${n}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:6px" id="qOpt"><button data-o="tr" class="${S.set.tr ? 'on' : ''}">Lecture</button><button data-o="hide" class="${QV.hide ? 'on' : ''}">🙈 Mémorisation</button><button data-o="slow" class="${S.set.rate < 1 ? 'on' : ''}">🐢 Lent</button></div>
+  ${QV.hide ? '<p class="mut small">Mode mémorisation : récite de tête, puis touche un verset pour le révéler.</p>' : ''}
+  <div id="verses">${s.v.map((v, i) => `<div class="verse ${QV.hide ? 'hide' : ''}" data-i="${i}"><div class="row"><span class="num">${s.v[0][3] && i === 0 ? '★' : (s.v[0][3] ? i : i + 1)}</span><span style="flex:1"></span><button class="say sm" data-vi="${i}">🔊</button></div><div class="qr">${esc(v[0])}</div>${S.set.tr ? `<div class="tr">${esc(v[1])}</div>` : ''}<div class="fr">${esc(v[2])}</div></div>`).join('')}</div>
+  <button class="btn big ${S.quran[id] ? 'sec' : 'gold'}" id="qLearn" style="margin-top:10px">${S.quran[id] ? '✅ Appris (toucher pour annuler)' : 'Je la connais par cœur ✅'}</button>
+  <button class="btn big sec" style="margin-top:10px" onclick="quranQuiz('${id}')">Quiz : remets dans l’ordre / complète ✏️</button>`;
+};
+after.surah = ({id}) => {
+  const s = D.QURAN.find(x => x.id === id);
+  const src = v => v[3] ? 'q:' + v[3] : v[0];
+  const playV = async (i, tok) => { const el = $(`.verse[data-i="${i}"]`); $$('.verse').forEach(x => x.classList.remove('cur')); el.classList.add('cur'); el.scrollIntoView({block: 'center', behavior: 'smooth'}); for (let r = 0; r < QV.rep; r++) { await say(src(s.v[i]), {btn: $(`[data-vi="${i}"]`)}); if (seq !== tok) return false; await new Promise(z => setTimeout(z, 400)); if (seq !== tok) return false; } el.classList.remove('cur'); return true; };
+  $$('[data-vi]').forEach(b => b.onclick = e => { e.stopPropagation(); stopAudio(); playV(+b.dataset.vi, ++seq); });
+  $$('.verse').forEach(v => v.onclick = () => v.classList.toggle('hide'));
+  $('#qAll').onclick = async () => { stopAudio(); const tok = ++seq; for (let i = 0; i < s.v.length; i++) { if (!(await playV(i, tok))) return; } };
+  $('#qStop').onclick = () => { stopAudio(); $$('.verse').forEach(x => x.classList.remove('cur')); };
+  $$('#qRep button').forEach(b => b.onclick = () => { QV.rep = +b.dataset.n; $$('#qRep button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#qOpt button').forEach(b => b.onclick = () => { const o = b.dataset.o; if (o === 'tr') S.set.tr = S.set.tr ? 0 : 1; if (o === 'hide') QV.hide = !QV.hide; if (o === 'slow') S.set.rate = S.set.rate < 1 ? 1 : 0.8; save(); render(); });
+  $('#qLearn').onclick = () => { if (S.quran[id]) delete S.quran[id]; else { S.quran[id] = 1; addXP(20); fx('end'); } save(); render(); };
+};
+window.quranQuiz = id => {
+  const s = D.QURAN.find(x => x.id === id); const qs = [];
+  const vv = s.v.filter((v, i) => !(s.v[0][3] && i === 0 && s.id !== 'fatiha'));
+  // verset suivant
+  for (let i = 0; i < vv.length - 1; i++) qs.push(mcq({prompt: 'Quelle ligne vient juste après ?', html: `<div class="qr" style="font-size:28px;line-height:2">${esc(vv[i][0])}</div>`, opts: optsFrom(vv[i + 1][0], pick(vv.filter((x, k) => k !== i + 1 && k !== i), 3).map(x => x[0]), 1), say: vv[i + 1][3] ? 'q:' + vv[i + 1][3] : vv[i + 1][0]}));
+  // mot manquant
+  vv.forEach(v => { const w = v[0].split(' '); if (w.length < 3) return; const k = rnd(w.length); const others = uniq(D.QURAN.flatMap(x => x.v.flatMap(y => y[0].split(' ')))).filter(x => strip(x) !== strip(w[k])); qs.push(mcq({prompt: 'Quel mot manque ?', html: `<div class="qr" style="font-size:28px;line-height:2">${w.map((x, j) => j === k ? '<span style="color:var(--gold)">ـــــ</span>' : esc(x)).join(' ')}</div>`, opts: optsFrom(w[k], pick(others, 3), 1), two: 1, qr: 1, say: v[3] ? 'q:' + v[3] : v[0]})); });
+  // sens
+  pick(vv, 3).forEach(v => qs.push(mcq({prompt: 'Que veut dire cette ligne ?', html: `<div class="qr" style="font-size:28px;line-height:2">${esc(v[0])}</div>`, opts: optsFrom(v[2], pick(D.QURAN.flatMap(x => x.v).filter(x => x[2] !== v[2]), 3).map(x => x[2]))})));
+  qs.forEach(q => q.opts.forEach(o => { if (o.ar) o.qr = 1; }));
+  runSession({title: s.title, qs: pick(qs, Math.min(10, qs.length)), exId: 'q_' + id, again: () => quranQuiz(id)});
+};
+
+/* ---------- Moi : progression et sauvegarde ---------- */
+R.me = () => {
+  const st = streak(), days = Object.keys(S.days).length, lv = 1 + Math.floor(S.xp / 100);
+  return `${backBtn('Ma progression')}
+  <div class="grid2"><div class="tile"><span class="ic">⭐</span><b>${S.xp} XP</b><span class="mut">Niveau ${lv} · ${100 - S.xp % 100} XP avant le suivant</span></div><div class="tile"><span class="ic">🔥</span><b>${st} jour${st > 1 ? 's' : ''} d’affilée</b><span class="mut">${days} jour${days > 1 ? 's' : ''} de pratique en tout</span></div>
+  <div class="tile"><span class="ic">📖</span><b>${LESSONS.filter(l => S.les[l.id]).length} / ${LESSONS.length} leçons</b><span class="mut">${Object.keys(S.ex).length} exercices tentés</span></div><div class="tile"><span class="ic">✍️</span><b>${Object.keys(S.written).length} / 28 lettres écrites</b><span class="mut">${L.filter(l => lvl(l.id) === 2).length} / 28 maîtrisées</span></div></div>
+  <h3>💾 Sauvegarde de ta progression</h3>
+  <div class="card"><p class="small" style="margin-top:0">Ta progression est enregistrée automatiquement dans ${IS_APK ? 'le téléphone' : 'ce navigateur'}. En secours (changement de téléphone, Android ↔ iPhone), copie ton <b>code de sauvegarde</b> et garde-le (dans tes notes par exemple).</p>
+  <button class="btn big" id="meExp">📋 Copier mon code de sauvegarde</button>
+  <textarea id="meCode" placeholder="Colle ici un code de sauvegarde pour le récupérer" style="margin-top:10px"></textarea>
+  <button class="btn big sec" id="meImp" style="margin-top:8px">📥 Récupérer avec ce code</button></div>
+  <h3>⚙️ Réglages</h3><div class="card">
+  <div class="sw"><span>Afficher la lecture (translittération)</span><button class="tg ${S.set.tr ? 'on' : ''}" data-set="tr"></button></div>
+  <div class="sw"><span>Voix plus lente</span><button class="tg ${S.set.rate < 1 ? 'on' : ''}" data-set="rate"></button></div>
+  <div class="sw"><span>Bruitages (bonne / mauvaise réponse)</span><button class="tg ${S.set.fx ? 'on' : ''}" data-set="fx"></button></div>
+  ${IS_APK ? `<div class="sw"><span>Voix de secours du téléphone</span><button class="pill" onclick="AN.ttsSettings()">Réglages</button></div>` : ''}</div>
+  <button class="btn big sec" id="meReset" style="margin-top:10px;color:var(--ko)">Tout remettre à zéro</button>
+  <p class="mut small" style="text-align:center;margin-top:16px">Alif · d’après le livret « أَرَبْ »</p>`;
+};
+const exportCode = () => 'ALIF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+after.me = () => {
+  $('#meExp').onclick = async () => {
+    const c = exportCode(); const ta = $('#meCode'); ta.value = c;
+    let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    toast(ok ? 'Code copié ! Colle-le dans tes notes pour le garder.' : 'Sélectionne le code ci-dessous et copie-le.');
+  };
+  $('#meImp').onclick = () => {
+    const v = $('#meCode').value.trim();
+    try { if (!v.startsWith('ALIF1:')) throw 0; const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(6))))); if (typeof o.xp !== 'number') throw 0;
+      const m = modal(`<h2>Remplacer ta progression ?</h2><p>Le code contient <b>${o.xp} XP</b> et ${Object.keys(o.les || {}).length} leçons faites. Ta progression actuelle (${S.xp} XP) sera remplacée.</p><div class="row"><button class="btn sec" style="flex:1" id="mNo">Annuler</button><button class="btn" style="flex:1" id="mYes">Remplacer</button></div>`);
+      $('#mNo', m).onclick = () => m.remove(); $('#mYes', m).onclick = () => { S = Object.assign(defState(), o); S.set = Object.assign(defState().set, o.set || {}); save(); m.remove(); toast('Progression récupérée ✅'); render(); };
+    } catch (e) { toast('Ce code n’est pas valide.'); }
+  };
+  $$('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; if (k === 'rate') S.set.rate = S.set.rate < 1 ? 1 : 0.8; else S.set[k] = S.set[k] ? 0 : 1; save(); render(); });
+  $('#meReset').onclick = () => { const m = modal(`<h2>Tout remettre à zéro ?</h2><p>XP, leçons, records… tout sera effacé. Pense à copier ton code de sauvegarde avant.</p><div class="row"><button class="btn sec" style="flex:1" id="mNo">Annuler</button><button class="btn" style="flex:1;background:var(--ko);box-shadow:0 3px 0 #9e2c1b" id="mYes">Effacer</button></div>`); $('#mNo', m).onclick = () => m.remove(); $('#mYes', m).onclick = () => { S = defState(); save(); m.remove(); render(); }; };
+};
+
+/* ---------- Démarrage ---------- */
+// Liste de tout ce qui doit être prononcé (utilisée par build.ps1 pour générer les voix)
+function allSpeech() {
+  const T = new Set(); const add = t => { if (t && /[؀-ۿ]/.test(t)) T.add(normT(t)); };
+  L.forEach(l => { add(l.arName); ['a', 'i', 'u'].forEach(v => { add(syl(l, v)); add(sylLong(l, v)); }); });
+  D.FIND.forEach(f => f.w.split(' ').forEach(add));
+  D.SPLIT.forEach(add); D.POSITION.forEach(add); D.JOIN.forEach(j => add(j.join(''))); D.COMBINE.words.forEach(add);
+  D.READ.forEach(r => r.w.split(' ').forEach(add)); D.VOWEL_SENT.split(' ').forEach(add); add(D.VOWEL_SENT);
+  D.FEM_PAIRS.concat(D.FEM_MAKE).forEach(p => p.forEach(add)); D.ARTICLE.forEach(a => { add(a[0]); add(a[1]); });
+  D.VOCAB.forEach(v => add(v[0])); D.WORDS.forEach(w => add(w[0])); NUMS.forEach(n => add(n[1]));
+  Object.values(EX).forEach(a => a.forEach(x => add(x[0])));
+  D.QURAN.forEach(s => s.v.forEach(v => { if (!v[3]) add(v[0]); }));
+  ['كِتَابٍ', 'كِتَابٌ', 'كِتَابًا', 'أَكَلَ', 'إِمَام', 'مُؤْمِنُونَ', 'أَخَذَ', 'سَأَلَ', 'سُئِلَ'].forEach(add);
+  L.forEach(l => ((D.FIND.find(f => f.l === l.id) || {w: ''}).w.split(' ').filter(w => w.includes(l.ar)).slice(0, 4)).forEach(add));
+  return [...T];
+}
+window.allSpeech = allSpeech;
+if (location.search.includes('speech')) {
+  document.body.innerHTML = '<pre id="sp"></pre>'; document.getElementById('sp').textContent = JSON.stringify(allSpeech());
+} else {
+  updHeader(); setTab('home'); loadSounds();
+  if (!IS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
