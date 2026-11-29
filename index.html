@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0f6b5a">
+<meta name="theme-color" content="#06261f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,36 +15,125 @@
 <style>
 @font-face{font-family:'Naskh';src:url(polices/NotoNaskhArabic.ttf) format('truetype');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Amiri';src:url(polices/Amiri-Regular.ttf) format('truetype');font-display:swap}
-:root{--g:#0f6b5a;--g2:#13836d;--gl:#e3f1ec;--gold:#d9a441;--goldl:#fbf0d9;--bg:#f8f4ec;--card:#fff;--ink:#1d2a26;--mut:#6b7a74;--ok:#2fa86a;--okl:#e2f5ea;--ko:#e0533d;--kol:#fde7e3;--line:#e8e1d3;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+/* ===== Thèmes ===== */
+html,html[data-theme=nuit]{--bg:#0c1631;--card:#14234a;--ink:#f4ecd8;--mut:#9fabc6;--line:#263a69;
+  --g:#d9b25a;--g2:#e7c473;--gl:rgba(217,178,90,.13);--sh:#8a6a24;--onG:#1a1406;
+  --gold:#d9b25a;--goldl:rgba(217,178,90,.15);--gsh:#8a6a24;--onGold:#1a1406;
+  --ok:#3cc48a;--okl:rgba(60,196,138,.17);--ko:#f07561;--kol:rgba(240,117,97,.17);--okT:#86e3b8;--koT:#ffa293;
+  --soft:#1a2b57;--track:#22345f;--dis:#34466f;--hl:rgba(255,206,92,.38);--hlInk:#ffe6a6;--ghost:#2a3d6b;
+  --hero:linear-gradient(165deg,#1d3577 0%,#122557 55%,#0d1b42 100%);--heroInk:#f4ecd8;
+  --hdr:transparent;--hdrInk:#f4ecd8;--nav:#0f1c3d;--scrim:rgba(3,8,20,.62);--toast:#f4ecd8;--toastInk:#14234a;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23d9b25a' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:none;--bandH:0px}
+html[data-theme=emeraude]{--bg:#f3e9d2;--card:#fffaf0;--ink:#1e2b25;--mut:#6d7a70;--line:#e2d3b0;
+  --g:#0b5c46;--g2:#0f7a5c;--gl:#e3efe4;--sh:#063829;--onG:#fff8e6;
+  --gold:#c79536;--goldl:#f7ead0;--gsh:#8c6620;--onGold:#fff;
+  --ok:#2c9a5f;--okl:#e0f2e6;--ko:#d4513b;--kol:#fbe5df;--okT:#1d7a4a;--koT:#b5361f;
+  --soft:#efe3c8;--track:#e6d9bb;--dis:#cfc6b1;--hl:#ffe08a;--hlInk:#8a4b00;--ghost:#e6dcc4;
+  --hero:linear-gradient(165deg,#117256 0%,#0b5c46 55%,#073d2f 100%);--heroInk:#fff8e6;
+  --hdr:#0b5c46;--hdrInk:#f7ead0;--nav:#fffaf0;--scrim:rgba(20,30,25,.5);--toast:#0b3d30;--toastInk:#fff8e6;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23b08431' stroke-opacity='.13' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Crect width='24' height='12' fill='%230b5c46'/%3E%3Cpath d='M12 1L17 6L12 11L7 6Z' fill='%23d4a443'/%3E%3Cpath d='M0 1L5 6L0 11ZM24 1L19 6L24 11Z' fill='%23d4a443' fill-opacity='.55'/%3E%3C/svg%3E");--bandH:12px}
+html[data-theme=zellige]{--bg:#faf7f0;--card:#ffffff;--ink:#17303a;--mut:#64808a;--line:#dbe5e4;
+  --g:#137c85;--g2:#1797a1;--gl:#e0f1f2;--sh:#0b5359;--onG:#fff;
+  --gold:#c79a3e;--goldl:#f8efdb;--gsh:#8d6a24;--onGold:#fff;
+  --ok:#2c9a5f;--okl:#e0f2e6;--ko:#d4513b;--kol:#fbe5df;--okT:#1d7a4a;--koT:#b5361f;
+  --soft:#edf3f2;--track:#e2eae9;--dis:#c6d2d1;--hl:#ffe08a;--hlInk:#8a4b00;--ghost:#e3ebea;
+  --hero:linear-gradient(160deg,#1f4f8f 0%,#17698a 60%,#137c85 100%);--heroInk:#fff;
+  --hdr:#faf7f0;--hdrInk:#17303a;--nav:#ffffff;--scrim:rgba(15,35,45,.45);--toast:#17303a;--toastInk:#fff;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%231f4f8f' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%23faf7f0'/%3E%3Cg transform='translate(14 7)'%3E%3Crect x='-4.5' y='-4.5' width='9' height='9' fill='%23137c85'/%3E%3Crect x='-4.5' y='-4.5' width='9' height='9' fill='%231f4f8f' transform='rotate(45)'/%3E%3Ccircle r='2' fill='%23faf7f0'/%3E%3C/g%3E%3Cpath d='M0 3L4 7L0 11ZM28 3L24 7L28 11Z' fill='%23c79a3e'/%3E%3C/svg%3E");--bandH:14px}
+html[data-theme=nuitverte]{--bg:#06261f;--card:#0c372d;--ink:#f4ecd8;--mut:#9fc0b4;--line:#1b5343;
+  --g:#d9b25a;--g2:#e7c473;--gl:rgba(217,178,90,.13);--sh:#8a6a24;--onG:#1a1406;
+  --gold:#d9b25a;--goldl:rgba(217,178,90,.15);--gsh:#8a6a24;--onGold:#1a1406;
+  --ok:#4fd08f;--okl:rgba(79,208,143,.16);--ko:#f07561;--kol:rgba(240,117,97,.17);--okT:#94e8bf;--koT:#ffa293;
+  --soft:#11473a;--track:#165244;--dis:#2c6151;--hl:rgba(255,206,92,.38);--hlInk:#ffe6a6;--ghost:#1a5546;
+  --hero:linear-gradient(165deg,#13644e 0%,#0c4a3a 55%,#073228 100%);--heroInk:#f4ecd8;
+  --hdr:transparent;--hdrInk:#f4ecd8;--nav:#082e25;--scrim:rgba(2,15,11,.62);--toast:#f4ecd8;--toastInk:#0c372d;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23d9b25a' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:none;--bandH:0px}
+html[data-theme=kiswa]{--bg:#0b0b0d;--card:#18171b;--ink:#f3e7c9;--mut:#a59d8a;--line:#2f2c27;
+  --g:#cfa349;--g2:#e0b960;--gl:rgba(207,163,73,.12);--sh:#7d5f22;--onG:#17120a;
+  --gold:#cfa349;--goldl:rgba(207,163,73,.14);--gsh:#7d5f22;--onGold:#17120a;
+  --ok:#3cc48a;--okl:rgba(60,196,138,.15);--ko:#f07561;--kol:rgba(240,117,97,.15);--okT:#86e3b8;--koT:#ffa293;
+  --soft:#222026;--track:#2a272d;--dis:#3d3a40;--hl:rgba(255,206,92,.35);--hlInk:#ffe6a6;--ghost:#2c2a30;
+  --hero:linear-gradient(165deg,#232127 0%,#141317 60%,#0b0b0d 100%);--heroInk:#f3e7c9;
+  --hdr:#0b0b0d;--hdrInk:#f3e7c9;--nav:#111013;--scrim:rgba(0,0,0,.65);--toast:#f3e7c9;--toastInk:#18171b;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23cfa349' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230b0b0d'/%3E%3Cpath d='M0 3H32M0 13H32' stroke='%23cfa349' stroke-width='1'/%3E%3Cpath d='M0 8L4 5L8 8L12 5L16 8L20 5L24 8L28 5L32 8M0 8L4 11L8 8L12 11L16 8L20 11L24 8L28 11L32 8' fill='none' stroke='%23cfa349' stroke-width='1.1'/%3E%3C/svg%3E");--bandH:16px}
+html[data-theme=manuscrit]{--bg:#eedfbf;--card:#f8eed7;--ink:#2b1d12;--mut:#7b6650;--line:#d8c296;
+  --g:#8e2a1f;--g2:#a8382a;--gl:#f1dccb;--sh:#5a160f;--onG:#fbeed6;
+  --gold:#b8862f;--goldl:#f3e2bd;--gsh:#7c5a1d;--onGold:#fff;
+  --ok:#3d8a4f;--okl:#e0eed9;--ko:#c0412f;--kol:#f6dbd2;--okT:#2a6b3a;--koT:#9c2f20;
+  --soft:#e9d8b4;--track:#e1cda4;--dis:#cdbb98;--hl:#f5d77a;--hlInk:#6b3500;--ghost:#e3d3b0;
+  --hero:linear-gradient(165deg,#9a3326 0%,#7e2419 55%,#581810 100%);--heroInk:#fbeed6;
+  --hdr:#2b1d12;--hdrInk:#f3e2bd;--nav:#f8eed7;--scrim:rgba(43,29,18,.5);--toast:#2b1d12;--toastInk:#f8eed7;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%237b4a1d' stroke-opacity='.10' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14'%3E%3Crect width='26' height='14' fill='%238e2a1f'/%3E%3Ccircle cx='13' cy='7' r='4.2' fill='none' stroke='%23d9ad55' stroke-width='1.2'/%3E%3Ccircle cx='13' cy='7' r='1.6' fill='%23d9ad55'/%3E%3Cpath d='M0 1H26M0 13H26' stroke='%23d9ad55' stroke-width='.8'/%3E%3C/svg%3E");--bandH:14px}
+html[data-theme=fajr]{--bg:#fbf4f0;--card:#ffffff;--ink:#2d2440;--mut:#7d7393;--line:#ece0e8;
+  --g:#6b4fa0;--g2:#7d61b3;--gl:#eee7f7;--sh:#45306f;--onG:#fff;
+  --gold:#e09a58;--goldl:#fcebdc;--gsh:#a8652a;--onGold:#fff;
+  --ok:#2c9a5f;--okl:#e0f2e6;--ko:#d4513b;--kol:#fbe5df;--okT:#1d7a4a;--koT:#b5361f;
+  --soft:#f3ecf3;--track:#ece2ec;--dis:#d5cbd8;--hl:#ffe08a;--hlInk:#8a4b00;--ghost:#efe7f0;
+  --hero:linear-gradient(170deg,#2f2a63 0%,#6b4fa0 45%,#c0699a 75%,#f0a070 100%);--heroInk:#fff;
+  --hdr:transparent;--hdrInk:#2d2440;--nav:#ffffff;--scrim:rgba(45,36,64,.45);--toast:#2d2440;--toastInk:#fff;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%236b4fa0' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:none;--bandH:0px}
+html[data-theme=andalousie]{--bg:#f6ece1;--card:#fffaf4;--ink:#3a2418;--mut:#8a6c5c;--line:#ebd6c3;
+  --g:#b5482b;--g2:#c95a3b;--gl:#f7e1d7;--sh:#7a2d18;--onG:#fff;
+  --gold:#d39b3a;--goldl:#f8ead0;--gsh:#946a20;--onGold:#fff;
+  --ok:#2c9a5f;--okl:#e0f2e6;--ko:#c7402b;--kol:#fbe2dc;--okT:#1d7a4a;--koT:#a8321f;
+  --soft:#f1e2d2;--track:#ead8c5;--dis:#d6c3b1;--hl:#ffe08a;--hlInk:#8a4b00;--ghost:#efe0d0;
+  --hero:linear-gradient(165deg,#24456e 0%,#1d3a5f 55%,#142a46 100%);--heroInk:#fbefe0;
+  --hdr:#fffaf4;--hdrInk:#3a2418;--nav:#fffaf4;--scrim:rgba(58,36,24,.45);--toast:#3a2418;--toastInk:#fffaf4;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23b5482b' stroke-opacity='.08' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0L16 16M72 0L56 16M0 72L16 56M72 72L56 56M36 0V6M36 72V66M0 36H6M72 36H66'/%3E%3C/g%3E%3C/svg%3E");
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%23b5482b'/%3E%3Cg transform='translate(14 7)'%3E%3Crect x='-4.5' y='-4.5' width='9' height='9' fill='%2324456e'/%3E%3Crect x='-4.5' y='-4.5' width='9' height='9' fill='%2324456e' transform='rotate(45)'/%3E%3Ccircle r='2.2' fill='%23d39b3a'/%3E%3C/g%3E%3Cpath d='M0 3L4 7L0 11ZM28 3L24 7L28 11Z' fill='%23fffaf4'/%3E%3C/svg%3E");--bandH:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.thgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thgrid button{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:600;text-align:left}
+.thgrid button.on{border-color:var(--g)}
+.thgrid button i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.3)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{background-image:var(--pat);background-attachment:fixed}
+.serif{font-family:'Amiri',Georgia,serif}
 body{-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 [hidden]{display:none!important}
 .ar{font-family:'Naskh','Noto Naskh Arabic','Geeza Pro','Arabic Typesetting',serif;direction:rtl;unicode-bidi:isolate}
 .qr{font-family:'Amiri','Naskh','Geeza Pro',serif;direction:rtl;unicode-bidi:isolate}
 #app{display:flex;flex-direction:column;height:100%}
-header{padding:calc(var(--sat) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:var(--bg)}
-header h1{margin:0;font-size:22px;flex:1;display:flex;align-items:center;gap:8px}
-header h1 .logo{width:34px;height:34px;border-radius:10px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:24px;line-height:1}
+header{padding:calc(var(--sat) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:var(--hdr);color:var(--hdrInk);position:relative;margin-bottom:var(--bandH)}
+header::after{content:'';position:absolute;left:0;right:0;bottom:calc(-1 * var(--bandH));height:var(--bandH);background-image:var(--band);background-repeat:repeat-x}
+header h1{margin:0;font-size:25px;flex:1;display:flex;align-items:center;gap:12px;font-family:'Amiri',Georgia,serif;letter-spacing:3px;font-weight:700}
+header h1 .logo{width:34px;height:34px;position:relative;display:grid;place-items:center;font-size:24px;line-height:1;color:var(--onGold);margin-left:4px}
+header h1 .logo::before,header h1 .logo::after{content:'';position:absolute;inset:3px;background:var(--gold);border-radius:3px;z-index:-1}
+header h1 .logo::after{transform:rotate(45deg)}
+header h1 .logo{z-index:0}
+header .pill{background:color-mix(in srgb,var(--hdrInk) 10%,transparent);border-color:color-mix(in srgb,var(--hdrInk) 22%,transparent);color:var(--hdrInk)}
 .pill{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-weight:700;font-size:14px}
 #main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 24px}
-nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(var(--sab) + 6px)}
+nav{display:flex;background:var(--nav);border-top:1px solid var(--line);padding:6px 4px calc(var(--sab) + 6px)}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--mut);padding:4px 0;border-radius:12px}
-nav button b{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7}
+nav button b{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.6}
 nav button.on{color:var(--g);font-weight:700}
 nav button.on b{filter:none;opacity:1}
-h2{font-size:20px;margin:14px 0 8px}
+h2{font-size:22px;margin:16px 0 8px;font-family:'Amiri',Georgia,serif;font-weight:700;display:flex;align-items:center;gap:10px}
+h2::before{content:'';width:11px;height:11px;flex:none;background:var(--gold);clip-path:polygon(50% 0,61% 29%,85% 15%,71% 39%,100% 50%,71% 61%,85% 85%,61% 71%,50% 100%,39% 71%,15% 85%,29% 61%,0 50%,29% 39%,15% 15%,39% 29%)}
 h3{font-size:16px;margin:16px 0 6px;color:var(--g)}
+.hero{background:var(--hero);color:var(--heroInk);border:1.5px solid var(--gold);border-radius:150px 150px 20px 20px/56px 56px 20px 20px;padding:34px 16px 14px;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hero::before{content:'';position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:inherit;pointer-events:none}
+.hero::after{content:'';position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;background:var(--gold);clip-path:polygon(50% 0,61% 29%,85% 15%,71% 39%,100% 50%,71% 61%,85% 85%,61% 71%,50% 100%,39% 71%,15% 85%,29% 61%,0 50%,29% 39%,15% 15%,39% 29%)}
+.hero .bar{background:color-mix(in srgb,var(--heroInk) 22%,transparent)}
 .mut{color:var(--mut)}
 .small{font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--g);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 3px 0 #0a4c40;transition:transform .05s}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a4c40}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--g);color:var(--onG);border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 3px 0 var(--sh);transition:transform .05s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sh)}
 .btn.big{width:100%;padding:15px;font-size:17px}
 .btn.sec{background:var(--card);color:var(--g);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
-.btn.gold{background:var(--gold);box-shadow:0 3px 0 #a87a26}
-.btn:disabled{background:#cfd6d3;box-shadow:none;color:#fff}
+.btn.gold{background:var(--gold);color:var(--onGold);box-shadow:0 3px 0 var(--gsh)}
+.btn:disabled{background:var(--dis);box-shadow:none;color:var(--card)}
 .row{display:flex;gap:10px;align-items:center}
 .wrap{flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -59,8 +148,8 @@ h3{font-size:16px;margin:16px 0 6px;color:var(--g)}
 .list .it .tx b{display:block}
 .list .it .tx span{font-size:13px;color:var(--mut)}
 .stars{color:var(--gold);font-size:14px;white-space:nowrap;letter-spacing:1px}
-.stars i{color:#ddd;font-style:normal}
-.bar{height:10px;background:#e9e4d8;border-radius:9px;overflow:hidden}
+.stars i{color:var(--dis);font-style:normal}
+.bar{height:10px;background:var(--track);border-radius:9px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
 .chip{display:inline-flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:4px;min-width:64px}
 .chip .ar{font-size:30px;line-height:1.5}
@@ -74,7 +163,7 @@ h3{font-size:16px;margin:16px 0 6px;color:var(--g)}
 .hl{color:var(--ko);font-weight:700}
 .big-ar{font-size:44px;line-height:1.6}
 table.alpha{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
-table.alpha th{font-size:12px;color:var(--mut);font-weight:600;padding:6px 2px;background:#f3eee3}
+table.alpha th{font-size:12px;color:var(--mut);font-weight:600;padding:6px 2px;background:var(--soft)}
 table.alpha td{text-align:center;padding:2px;border-top:1px solid var(--line)}
 table.alpha td.ar{font-size:30px;line-height:1.55}
 table.alpha td.nm{font-size:13px;text-align:left;padding-left:6px;white-space:nowrap}
@@ -90,7 +179,7 @@ table.alpha tr:active{background:var(--gl)}
 #session .foot.ok{background:var(--okl);border-color:transparent}
 #session .foot.ko{background:var(--kol);border-color:transparent}
 .fb{margin-bottom:10px;font-weight:700;font-size:18px}
-.foot.ok .fb{color:#1d7a4a}.foot.ko .fb{color:#b5361f}
+.foot.ok .fb{color:var(--okT)}.foot.ko .fb{color:var(--koT)}
 .fb small{display:block;font-weight:500;font-size:14px;color:var(--ink);margin-top:2px}
 .prompt{font-size:19px;font-weight:700;margin:6px 0 12px}
 .qbig{text-align:center;margin:8px 0 16px;font-size:64px;line-height:1.7}
@@ -104,16 +193,16 @@ table.alpha tr:active{background:var(--gl)}
 .opt.good{border-color:var(--ok);background:var(--okl);box-shadow:0 3px 0 var(--ok)}
 .opt.bad{border-color:var(--ko);background:var(--kol);box-shadow:0 3px 0 var(--ko)}
 .opt:disabled{color:inherit}
-.say{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:var(--g);color:#fff;font-size:30px;box-shadow:0 4px 0 #0a4c40;margin:0 auto}
-.say.sm{width:42px;height:42px;font-size:20px;border-radius:13px;box-shadow:0 3px 0 #0a4c40}
-.say.playing{background:var(--gold);box-shadow:0 4px 0 #a87a26}
+.say{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:var(--g);color:var(--onG);font-size:30px;box-shadow:0 4px 0 var(--sh);margin:0 auto}
+.say.sm{width:42px;height:42px;font-size:20px;border-radius:13px;box-shadow:0 3px 0 var(--sh)}
+.say.playing{background:var(--g2);box-shadow:0 4px 0 var(--gsh)}
 .word{display:inline-block;font-size:58px;line-height:1.8;direction:rtl}
 .word span{border-radius:10px;padding:0 1px;transition:background .15s}
 .word.tap span{cursor:pointer}
-.word span.sel{background:#ffe08a}
-.word span.good{background:#bfeccf}
-.word span.miss{background:#ffd0c7;outline:2px dashed var(--ko)}
-.word span.hlt{background:#ffe08a;color:#9a4b00}
+.word span.sel{background:var(--hl)}
+.word span.good{background:var(--okl)}
+.word span.miss{background:var(--kol);outline:2px dashed var(--ko)}
+.word span.hlt{background:var(--hl);color:var(--hlInk)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
 .lt{width:62px;height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:36px;line-height:1}
 .lt.used{opacity:.25;pointer-events:none}
@@ -128,20 +217,27 @@ table.alpha tr:active{background:var(--gl)}
 .end h2{font-size:26px}
 .end .stars{font-size:38px}
 /* modale */
-.modal{position:fixed;inset:0;background:rgba(20,30,27,.45);display:flex;align-items:flex-end;z-index:40}
+.modal{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:40}
 .modal .sheet{background:var(--bg);width:100%;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sab) + 18px)}
-.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translateX(-50%);background:#1d2a26;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translateX(-50%);background:var(--toast);color:var(--toastInk);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90%;text-align:center}
 /* jeux */
-.mem{display:grid;gap:8px;perspective:800px}
-.mc{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .35s;cursor:pointer}
-.mc.flip{transform:rotateY(180deg)}
-.mc>div{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
-.mc .back{background:var(--g);background-image:radial-gradient(circle at 30% 30%,#1a9c82,transparent 60%);color:#fff;font-size:26px;box-shadow:0 3px 0 #0a4c40}
-.mc .face{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font-size:15px;font-weight:700;text-align:center;padding:2px}
-.mc .face.ar{font-size:40px;font-weight:400}
-.mc.done .face{background:var(--okl);border-color:var(--ok)}
-.hud{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;font-weight:700}
-.timer{height:8px;background:#e9e4d8;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:64px;transition:opacity .3s}
+.ptile small{font:600 10px/1 system-ui,sans-serif;color:var(--mut);direction:ltr;margin-top:3px}
+.ptile.empty{border-style:dashed;box-shadow:none;background:transparent}
+.ptile.gone{opacity:0;pointer-events:none}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pgrid .opt{min-height:76px;padding:4px;font-size:13px;line-height:1.2}
+.pgrid .opt.ar{font-size:34px;line-height:1.3}
+.sky{position:relative;height:min(56vh,440px);border-radius:150px 150px 20px 20px/50px 50px 20px 20px;overflow:hidden;background:linear-gradient(180deg,var(--soft),var(--card));background-image:var(--pat),linear-gradient(180deg,var(--soft),var(--card));border:1.5px solid var(--gold)}
+.sky .ground{position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--gold);opacity:.55}
+.drop{position:absolute;top:0;width:58px;height:58px;border-radius:50%;background:var(--card);border:2px solid var(--gold);font-size:32px;line-height:1;box-shadow:0 3px 0 var(--gsh);touch-action:none;will-change:transform;color:var(--ink)}
+.drop.ok{background:var(--okl);border-color:var(--ok);transition:opacity .3s;opacity:.4}
+.drop.ko{background:var(--kol);border-color:var(--ko)}
+.claim{text-align:center;font-size:19px;font-weight:600;min-height:30px}
+.vfb{font-size:20px;font-weight:800;min-height:64px}
+.vfb.no{color:var(--ko)}.vfb.yes{color:var(--ok)}
+.list .it .ic.ar{white-space:nowrap}.hud{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;font-weight:700}
+.timer{height:8px;background:var(--track);border-radius:9px;overflow:hidden;margin-bottom:12px}
 .timer i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
 /* Coran */
 .verse{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;transition:background .2s,border-color .2s}
@@ -149,9 +245,9 @@ table.alpha tr:active{background:var(--gl)}
 .verse .qr{font-size:30px;line-height:2;text-align:right}
 .verse .tr{font-style:italic;color:var(--g);font-size:14px;margin-top:4px}
 .verse .fr{font-size:14px;color:var(--mut);margin-top:2px}
-.verse .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);font-size:12px;color:#a87a26;font-weight:700}
+.verse .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);font-size:12px;color:var(--gold);font-weight:700}
 .verse.hide .qr{filter:blur(9px)}
-.seg{display:flex;background:#ece6da;border-radius:12px;padding:3px;gap:3px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--g);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 canvas{touch-action:none}
@@ -160,13 +256,13 @@ canvas{touch-action:none}
 textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--card);-webkit-user-select:text;user-select:text}
 .sw{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
 .sw:first-child{border-top:0}
-.tg{width:50px;height:30px;border-radius:99px;background:#cfd6d3;position:relative;transition:background .2s}
+.tg{width:50px;height:30px;border-radius:99px;background:var(--dis);position:relative;transition:background .2s}
 .tg::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
 .tg.on{background:var(--ok)}.tg.on::after{left:23px}
 .banner{background:var(--goldl);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
 .lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;direction:rtl}
 .lgrid button{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:26px;position:relative}
-.lgrid button i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#ddd}
+.lgrid button i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--dis)}
 .lgrid button i.l1{background:var(--gold)}.lgrid button i.l2{background:var(--ok)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .25s ease-out}
@@ -457,10 +553,11 @@ function fx(kind) {
 
 /* ---------- Progression ---------- */
 const SKEY = 'alif_v1';
-function defState() { return {xp: 0, days: {}, les: {}, ex: {}, let: {}, games: {}, quran: {}, written: {}, set: {tr: 1, rate: 1, fx: 1}, v: 1}; }
+function defState() { return {xp: 0, days: {}, les: {}, ex: {}, let: {}, games: {}, quran: {}, written: {}, set: {tr: 1, rate: 1, fx: 1, theme: 'nuitverte'}, v: 1}; }
 let S;
 try { S = Object.assign(defState(), JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { S = defState(); }
 S.set = Object.assign(defState().set, S.set || {});
+if (!S.set.themeChosen) S.set.theme = 'nuitverte';
 function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} updHeader(); }
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; save(); }
@@ -521,15 +618,15 @@ R.home = () => {
   const learned = L.filter(l => lvl(l.id) === 2).length;
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !IS_APK;
   return `${isIOS ? `<div class="banner">📲 <b>Installe Alif sur ton iPhone</b> : touche le bouton Partager <b>⬆️</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ta progression restera enregistrée.</div>` : ''}
-  <div class="card" style="background:var(--g);color:#fff;border:0">
+  <div class="hero" style="margin:10px 0 14px">
     <div class="row"><div style="flex:1"><div style="opacity:.8;font-size:13px">${nl ? 'Prochaine leçon' : 'Toutes les leçons sont faites, bravo !'}</div><b style="font-size:19px">${nl ? esc(nl.title) : 'Révise avec les exercices et les jeux'}</b></div><span class="ar" style="font-size:42px">${nl ? esc(nl.ic) : '🎉'}</span></div>
-    <div class="bar" style="margin:12px 0 10px;background:rgba(255,255,255,.25)"><i style="width:${done / LESSONS.length * 100}%;background:var(--gold)"></i></div>
+    <div class="bar" style="margin:12px 0 10px"><i style="width:${done / LESSONS.length * 100}%;background:var(--gold)"></i></div>
     <div class="row"><span style="flex:1;font-size:13px;opacity:.9">${done} / ${LESSONS.length} leçons</span>${nl ? `<button class="btn gold" onclick="openLesson('${nl.id}')">Continuer ▶</button>` : `<button class="btn gold" onclick="startMix()">Révision ▶</button>`}</div>
   </div>
   <div class="grid2">
     <button class="tile" onclick="startMix()"><span class="ic">🔀</span><b>Révision express</b><span class="mut">10 questions de tout</span></button>
-    <button class="tile" onclick="setTab('jeux');go('memory')"><span class="ic">🃏</span><b>Memory</b><span class="mut">L’alphabet en cartes</span></button>
-    <button class="tile" onclick="setTab('jeux');go('ecoute')"><span class="ic">👂</span><b>Écoute et trouve</b><span class="mut">60 secondes</span></button>
+    <button class="tile" onclick="setTab('cours');go('alphabet')"><span class="ic">🔤</span><b>L’alphabet</b><span class="mut">Les 28 lettres et leurs formes</span></button>
+    <button class="tile" onclick="setTab('exos');go('write',{i:0})"><span class="ic">✍️</span><b>Écris les lettres</b><span class="mut">Avec ton doigt</span></button>
     <button class="tile" onclick="setTab('coran')"><span class="ic">🕌</span><b>Coran & prières</b><span class="mut">Fatiha, Ikhlâs, tashahhud…</span></button>
   </div>
   <h2>Ton alphabet <span class="mut small">${learned} / 28 maîtrisées</span></h2>
@@ -755,7 +852,7 @@ function nextQ() {
   SES.cur = SES.queue.shift(); SES.answered = false;
   const q = SES.cur; const el = $('#session');
   el.innerHTML = `<div class="top"><button class="x" onclick="closeSession()">✕</button><div class="bar"><i style="width:${SES.done / SES.total * 100}%"></i></div></div><div class="body pop" id="qb"></div><div class="foot" id="qf"></div>`;
-  ({mcq: rMcq, tap: rTap, build: rBuild, match: rMatch})[q.type](q, $('#qb'), $('#qf')); fitWords($('#qb'));
+  ({mcq: rMcq, tap: rTap, build: rBuild, match: rMatch, order: rOrder})[q.type](q, $('#qb'), $('#qf')); fitWords($('#qb'));
 }
 function answer(ok, msg, detail, sayText) {
   if (SES.answered) return; SES.answered = true;
@@ -902,13 +999,13 @@ after.write = ({i}) => {
   [g, d].forEach(c => { c.width = W; c.height = H; });
   const gx = g.getContext('2d'), dx = d.getContext('2d');
   const fs = Math.round(H * 0.62);
-  gx.font = `${fs}px Naskh, "Noto Naskh Arabic", "Geeza Pro", serif`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = '#d9d2c3'; gx.direction = 'rtl';
+  gx.font = `${fs}px Naskh, "Noto Naskh Arabic", "Geeza Pro", serif`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ghost').trim(); gx.direction = 'rtl';
   const drawGhost = () => { gx.clearRect(0, 0, W, H); gx.fillText(l.ar, W / 2, H * 0.52); };
   drawGhost(); if (document.fonts) document.fonts.ready.then(drawGhost);
-  dx.lineWidth = 16 * dpr; dx.lineCap = dx.lineJoin = 'round'; dx.strokeStyle = '#0f6b5a';
+  dx.lineWidth = 16 * dpr; dx.lineCap = dx.lineJoin = 'round'; dx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--g').trim();
   let drawing = false, last = null;
   const pt = e => { const r = d.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
-  d.onpointerdown = e => { drawing = true; last = pt(e); d.setPointerCapture(e.pointerId); dx.beginPath(); dx.arc(last[0], last[1], 8 * dpr, 0, 7); dx.fillStyle = '#0f6b5a'; dx.fill(); };
+  d.onpointerdown = e => { drawing = true; last = pt(e); d.setPointerCapture(e.pointerId); dx.beginPath(); dx.arc(last[0], last[1], 8 * dpr, 0, 7); dx.fillStyle = dx.strokeStyle; dx.fill(); };
   d.onpointermove = e => { if (!drawing) return; const p = pt(e); dx.beginPath(); dx.moveTo(last[0], last[1]); dx.lineTo(p[0], p[1]); dx.stroke(); last = p; };
   d.onpointerup = d.onpointercancel = () => { drawing = false; };
   $('#wClr').onclick = () => dx.clearRect(0, 0, W, H);
@@ -936,51 +1033,223 @@ after.write = ({i}) => {
 };
 
 /* ---------- Jeux ---------- */
-R.jeux = () => `<h2>Jeux</h2><div class="list">
-  <button class="it" onclick="go('memory')"><span class="ic">🃏</span><span class="tx"><b>Memory de l’alphabet</b><span>Retourne les cartes et trouve les paires</span></span></button>
-  <button class="it" onclick="go('ecoute')"><span class="ic">👂</span><span class="tx"><b>Écoute et trouve</b><span>La voix dit une lettre ou une syllabe : vite, touche-la !</span></span>${S.games.ec_l ? `<span class="pill">🏆 ${S.games.ec_l}</span>` : ''}</button>
-  <button class="it" onclick="go('formes')"><span class="ic">🧩</span><span class="tx"><b>Les 4 formes</b><span>Relie chaque forme à sa lettre ou à sa position</span></span>${S.games.fo ? `<span class="pill">🏆 ${S.games.fo} s</span>` : ''}</button>
+R.jeux = () => { const rec = (k, u = '') => S.games[k] ? `<span class="pill">🏆 ${S.games[k]}${u}</span>` : ''; return `<h2>Jeux</h2><div class="list">
+  <button class="it" onclick="go('paires')"><span class="ic">🔗</span><span class="tx"><b>Jeu des paires</b><span>Lettre ↔ son, formes, nom · colonnes ou grille</span></span></button>
+  <button class="it" onclick="go('pluie')"><span class="ic">🌙</span><span class="tx"><b>Pluie de lettres</b><span>Touche la lettre annoncée avant qu’elle tombe</span></span>${rec('pl')}</button>
+  <button class="it" onclick="pointsGame()"><span class="ic ar">ٮ</span><span class="tx"><b>Les points</b><span>ب ت ث ن ي… ne confonds plus les jumelles</span></span>${S.ex.points !== undefined ? `<span class="pill">${S.ex.points} %</span>` : ''}</button>
+  <button class="it" onclick="go('vf')"><span class="ic">⚡</span><span class="tx"><b>Vrai ou faux éclair</b><span>Un maximum de bonnes réponses en 60 s</span></span>${rec('vf')}</button>
+  <button class="it" onclick="ordreGame()"><span class="ic ar">أ ب ت</span><span class="tx"><b>L’ordre de l’alphabet</b><span>Avant, après, remets dans l’ordre</span></span>${S.ex.ordre !== undefined ? `<span class="pill">${S.ex.ordre} %</span>` : ''}</button>
+  <button class="it" onclick="go('ecoute')"><span class="ic">👂</span><span class="tx"><b>Écoute et trouve</b><span>La voix dit une lettre ou une syllabe : vite, touche-la !</span></span>${rec('ec_l')}</button>
+  <button class="it" onclick="go('formes')"><span class="ic">🧩</span><span class="tx"><b>Les 4 formes</b><span>Relie chaque forme à sa lettre ou à sa position</span></span>${rec('fo', ' s')}</button>
   <button class="it" onclick="buildGame()"><span class="ic">🔨</span><span class="tx"><b>Construis le mot</b><span>Assemble les lettres dans le bon ordre</span></span>${S.ex.build !== undefined ? `<span class="pill">${S.ex.build} %</span>` : ''}</button>
-  <button class="it" onclick="combineGame()"><span class="ic">🔀</span><span class="tx"><b>Défi م ر س</b><span>6 mots avec 3 lettres</span></span></button></div>`;
-// Memory
-let MEM = {mode: 'nom', n: 6};
-R.memory = () => `${backBtn('Memory')}
-  <div class="seg" id="mMode">${[['nom', 'Lettre ↔ nom'], ['forme', 'Isolée ↔ début'], ['son', 'Lettre ↔ son']].map(([k, t]) => `<button data-k="${k}" class="${MEM.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-  <div class="seg" id="mN" style="margin-top:6px">${[6, 8, 10].map(n => `<button data-n="${n}" class="${MEM.n === n ? 'on' : ''}">${n} paires</button>`).join('')}</div>
-  <div class="hud"><span id="mMoves">Coups : 0</span><span id="mBest">${S.games['mem_' + MEM.mode + MEM.n] ? '🏆 ' + S.games['mem_' + MEM.mode + MEM.n] + ' coups' : ''}</span><span id="mTime">0 s</span></div>
-  <div class="mem" id="mem" style="grid-template-columns:repeat(4,1fr)"></div>
-  <button class="btn sec big" style="margin-top:14px" onclick="render()">🔄 Nouvelle partie</button>`;
-after.memory = () => {
-  $$('#mMode button').forEach(b => b.onclick = () => { MEM.mode = b.dataset.k; render(); });
-  $$('#mN button').forEach(b => b.onclick = () => { MEM.n = +b.dataset.n; render(); });
-  const pool = MEM.mode === 'forme' ? L.filter(l => l.join) : L;
-  const ls = pick(pool, MEM.n);
-  const cards = shuffle(ls.flatMap(l => {
-    if (MEM.mode === 'nom') return [{k: l.id, f: l.ar, ar: 1, s: l.arName}, {k: l.id, f: l.fr}];
-    if (MEM.mode === 'forme') return [{k: l.id, f: l.ar, ar: 1, s: l.arName}, {k: l.id, f: form(l, 1), ar: 1, s: l.arName}];
-    return [{k: l.id, f: l.ar, ar: 1}, {k: l.id, f: '🔊', s: l.arName, snd: 1}];
-  }));
-  const el = $('#mem'); if (MEM.n === 10) el.style.gridTemplateColumns = 'repeat(5,1fr)';
-  el.innerHTML = cards.map((c, i) => `<div class="mc" data-i="${i}"><div class="back">✦</div><div class="face ${c.ar ? 'ar' : ''}" style="${c.snd ? 'font-size:34px' : ''}">${esc(c.f)}</div></div>`).join('');
-  let open = [], lock = false, moves = 0, pairs = 0, t0 = 0, timer = null;
-  const tick = () => { if ($('#mTime')) $('#mTime').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; else clearInterval(timer); };
-  $$('.mc', el).forEach(c => c.onclick = () => {
-    const i = +c.dataset.i, cd = cards[i];
-    if (lock || c.classList.contains('flip')) { if (cd.snd && c.classList.contains('flip')) say(cd.s); return; }
-    if (!t0) { t0 = Date.now(); timer = setInterval(tick, 1000); }
-    c.classList.add('flip'); fx('flip');
-    if (cd.s && (MEM.mode !== 'son' || cd.snd)) say(cd.s);
-    open.push(i);
-    if (open.length === 2) {
-      moves++; $('#mMoves').textContent = 'Coups : ' + moves;
-      const [a, b] = open; open = [];
-      if (cards[a].k === cards[b].k) {
-        pairs++; setTimeout(() => { $$('.mc', el).filter(x => [a, b].includes(+x.dataset.i)).forEach(x => x.classList.add('done')); fx('ok'); letterScore(cards[a].k, 1); }, 350);
-        if (pairs === MEM.n) { clearInterval(timer); const key = 'mem_' + MEM.mode + MEM.n; const best = S.games[key]; if (!best || moves < best) S.games[key] = moves; addXP(5 + MEM.n); save();
-          setTimeout(() => { fx('end'); modal(`<div class="end"><div class="em">🎉</div><h2>Bravo !</h2><p>${MEM.n} paires en <b>${moves} coups</b> et ${Math.round((Date.now() - t0) / 1000)} s.</p>${!best || moves < best ? '<p class="pill" style="display:inline-flex">🏆 Nouveau record !</p>' : `<p class="mut">Record : ${best} coups</p>`}<button class="btn big" onclick="this.closest('.modal').remove();render()">Rejouer</button></div>`); }, 800); }
-      } else { lock = true; setTimeout(() => { $$('.mc', el).filter(x => [a, b].includes(+x.dataset.i)).forEach(x => x.classList.remove('flip')); lock = false; }, 1000); }
-    }
-  });
+  <button class="it" onclick="combineGame()"><span class="ic">🔀</span><span class="tx"><b>Défi م ر س</b><span>6 mots avec 3 lettres</span></span></button></div>`; };
+// ----- Données utiles aux jeux -----
+const PHON = {alif:'a / â', ba:'b', ta:'t', tha:'th (think)', jim:'j', ha2:'ḥ (gorge)', kha:'kh', dal:'d', dhal:'dh (this)', ra:'r roulé', zay:'z', sin:'s', shin:'ch', sad:'ṣ (s lourd)', dad:'ḍ (d lourd)', tta:'ṭ (t lourd)', zza:'ẓ (dh lourd)', ayn:'‘ (gorge serrée)', ghayn:'gh (r français)', fa:'f', qaf:'q (k profond)', kaf:'k', lam:'l', mim:'m', nun:'n', ha:'h léger', waw:'w / oû', ya:'y / î'};
+const TWINS = [['ba', 'ta', 'tha', 'nun', 'ya'], ['jim', 'ha2', 'kha'], ['dal', 'dhal'], ['ra', 'zay'], ['sin', 'shin'], ['sad', 'dad'], ['tta', 'zza'], ['ayn', 'ghayn'], ['fa', 'qaf']];
+const twinGroup = l => TWINS.find(g => g.includes(l.id));
+const twinOf = l => { const g = twinGroup(l); return g ? LID[pick(g.filter(x => x !== l.id), 1)[0]] : null; };
+// ----- Jeu des paires -----
+let PAI = {mode: 'son', fmt: 'col'};
+function pairOf(l) {
+  if (PAI.mode === 'son') return [{t: l.ar, ar: 1}, {t: PHON[l.id]}];
+  if (PAI.mode === 'nom') return [{t: l.ar, ar: 1}, {t: l.fr}];
+  const p = 1 + rnd(3); return [{t: l.ar, ar: 1}, {t: form(l, p), ar: 1, sub: POS[p]}];
+}
+R.paires = () => `${backBtn('Jeu des paires')}
+  <div class="seg" id="pMode">${[['son', 'Lettre ↔ son'], ['forme', 'Isolée ↔ formes'], ['nom', 'Lettre ↔ nom']].map(([k, t]) => `<button data-k="${k}" class="${PAI.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="seg" id="pFmt" style="margin-top:6px">${[['col', '⇄ Deux colonnes'], ['grille', '▦ Grille']].map(([k, t]) => `<button data-k="${k}" class="${PAI.fmt === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div id="pBox" style="margin-top:12px"></div>`;
+after.paires = () => {
+  $$('#pMode button').forEach(b => b.onclick = () => { PAI.mode = b.dataset.k; render(); });
+  $$('#pFmt button').forEach(b => b.onclick = () => { PAI.fmt = b.dataset.k; render(); });
+  const pool = PAI.mode === 'forme' ? L.filter(l => l.join) : L;
+  const key = 'pa_' + PAI.mode + '_' + PAI.fmt, best = S.games[key];
+  const total = PAI.fmt === 'col' ? 14 : 8, box = $('#pBox');
+  let errors = 0, found = 0; const t0 = Date.now();
+  const hud = () => `<div class="hud"><span>🔗 <b id="pFound">0</b> / ${total}</span><span>❌ <b id="pErr">0</b></span><span>⏱ <b id="pTime">0</b> s</span></div><div class="bar" style="margin-bottom:12px"><i id="pBar" style="width:0%"></i></div>`;
+  const tile = (it, side, id) => `<button class="opt ptile ${it.ar ? 'ar' : ''}" data-s="${side}" data-id="${id}">${esc(it.t)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
+  const timer = setInterval(() => { const e = $('#pTime'); if (!e) return clearInterval(timer); e.textContent = Math.round((Date.now() - t0) / 1000); }, 1000);
+  const upd = () => { $('#pFound').textContent = found; $('#pErr').textContent = errors; $('#pBar').style.width = found / total * 100 + '%'; };
+  const finish = () => {
+    clearInterval(timer); const t = Math.round((Date.now() - t0) / 1000) + errors * 2, rec = !best || t < best;
+    if (rec) S.games[key] = t; addXP(8 + total); save(); fx('end');
+    setTimeout(() => { box.innerHTML = `<div class="card end" style="padding:16px"><div class="em">${rec ? '🏆' : '✨'}</div><h2 style="justify-content:center">${t} s</h2><p class="mut">${total} paires · ${errors} erreur${errors > 1 ? 's' : ''} (+2 s chacune)</p><p>${rec ? 'Nouveau record !' : 'Record : ' + best + ' s'}</p><button class="btn big" onclick="render()">Rejouer</button></div>`; }, 450);
+  };
+  const deck = shuffle(pool).slice(0, total);
+  const good = (els, l) => { els.forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); fx('ok'); say(l.arName); letterScore(l.id, 1); found++; upd(); };
+  const bad = (els, l) => { errors++; upd(); fx('ko'); if (l) letterScore(l.id, -1); els.forEach(x => x.classList.add('bad', 'shake')); setTimeout(() => els.forEach(x => x.classList.remove('bad', 'shake', 'sel')), 450); };
+  if (PAI.fmt === 'grille') {
+    const items = shuffle(deck.flatMap(l => pairOf(l).map((it, k) => Object.assign(it, {l, k}))));
+    box.innerHTML = hud() + `<div class="pgrid">${items.map((it, i) => tile(it, 'g', i)).join('')}</div><p class="mut small" style="text-align:center;margin-top:12px">Touche deux cases qui vont ensemble.</p>`;
+    let sel = null;
+    $$('.ptile', box).forEach(b => b.onclick = () => {
+      if (b.classList.contains('good')) return; const it = items[+b.dataset.id];
+      if (it.k === 0) say(it.l.arName);
+      if (!sel) { sel = b; b.classList.add('sel'); return; }
+      if (sel === b) { b.classList.remove('sel'); sel = null; return; }
+      const a = items[+sel.dataset.id];
+      if (a.l === it.l) { const e = [sel, b]; good(e, it.l); setTimeout(() => e.forEach(x => x.classList.add('gone')), 350); if (found === total) finish(); }
+      else bad([sel, b], a.k === 0 ? a.l : it.l);
+      sel = null;
+    });
+    return;
+  }
+  // Deux colonnes : 5 paires visibles, chaque paire trouvée est remplacée par une nouvelle
+  const N = 5; let next = N, sl = null, sr = null;
+  const slots = {l: deck.slice(0, N), r: shuffle(deck.slice(0, N))};
+  const P = new Map(deck.map(l => [l, pairOf(l)]));
+  box.innerHTML = hud() + `<div class="match"><div class="col" id="pL"></div><div class="col" id="pR"></div></div><p class="mut small" style="text-align:center;margin-top:12px">Touche une case de chaque colonne. De nouvelles paires arrivent jusqu’à ${total}.</p>`;
+  const cell = (side, i) => { const l = slots[side][i]; return l ? tile(P.get(l)[side === 'l' ? 0 : 1], side, i) : `<div class="opt ptile empty"></div>`; };
+  const draw = () => { sl = sr = null; $('#pL').innerHTML = slots.l.map((_, i) => cell('l', i)).join(''); $('#pR').innerHTML = slots.r.map((_, i) => cell('r', i)).join(''); bind(); };
+  function bind() {
+    $$('.ptile[data-s]', box).forEach(b => b.onclick = () => {
+      const side = b.dataset.s, i = +b.dataset.id, l = slots[side][i]; if (!l || b.classList.contains('good')) return;
+      if (side === 'l') { if (sl) sl.classList.remove('sel'); sl = b; say(l.arName); } else { if (sr) sr.classList.remove('sel'); sr = b; }
+      b.classList.add('sel');
+      if (!(sl && sr)) return;
+      const li = +sl.dataset.id, ri = +sr.dataset.id, a = slots.l[li];
+      if (a === slots.r[ri]) {
+        good([sl, sr], a);
+        if (found === total) finish();
+        else setTimeout(() => {
+          const n = next < total ? deck[next++] : null;
+          slots.l[li] = n; slots.r[ri] = n;
+          if (n) { const oth = slots.r.map((x, k) => k).filter(k => k !== ri && slots.r[k]); if (oth.length && Math.random() < .75) { const k = oth[rnd(oth.length)]; [slots.r[ri], slots.r[k]] = [slots.r[k], slots.r[ri]]; } }
+          draw();
+        }, 380);
+      } else bad([sl, sr], a);
+      sl = sr = null;
+    });
+  }
+  draw();
+};
+// ----- Pluie de lettres -----
+let PLU = {name: 1};
+R.pluie = () => `${backBtn('Pluie de lettres')}
+  <div class="card" id="plBox" style="text-align:center"><div class="em" style="font-size:54px">🌙</div><p>Des lettres tombent du ciel. La voix en annonce une : <b>touche-la avant qu’elle touche le sol</b> ! 3 vies, et ça accélère.</p>
+  <div class="sw" style="border:0;justify-content:center;gap:12px"><span>Afficher le nom de la lettre</span><button class="tg ${PLU.name ? 'on' : ''}" id="plName"></button></div>
+  <p class="mut">Record : ${S.games.pl || 0} points</p><button class="btn big" id="plGo">C’est parti ▶</button></div>`;
+after.pluie = () => {
+  $('#plName').onclick = () => { PLU.name = PLU.name ? 0 : 1; render(); };
+  $('#plGo').onclick = () => {
+    const box = $('#plBox'); box.style.textAlign = 'left';
+    let score = 0, lives = 3, wave = 0, speed = 55, raf = 0, items = [], target = null, last = 0, over = false, lock = false;
+    box.innerHTML = `<div class="hud"><span>⭐ <b id="plS">0</b></span><span id="plT"></span><span id="plL"></span></div><div class="sky" id="sky"><div class="ground"></div></div><div class="row" style="margin-top:10px"><button class="say sm" id="plSay">🔊</button><span class="mut small" style="flex:1">Réécouter la lettre à trouver</span></div>`;
+    const sky = $('#sky'), H = sky.clientHeight, W = sky.clientWidth;
+    const upd = () => { $('#plS').textContent = score; $('#plL').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives); };
+    $('#plSay').onclick = () => target && say(target.arName, {btn: $('#plSay')});
+    const spawn = () => {
+      if (over) return;
+      wave++; items.forEach(it => it.el.remove()); items = []; lock = false;
+      const n = Math.min(5, 3 + Math.floor(wave / 4)), ls = pick(L, n), lane = W / n; target = ls[rnd(n)];
+      ls.forEach((l, k) => {
+        const el = document.createElement('button'); el.className = 'drop ar'; el.textContent = l.ar;
+        el.style.left = (k * lane + lane / 2 - 29) + 'px';
+        const it = {el, l, y: -40 - rnd(60)}; el.style.transform = `translateY(${it.y}px)`;
+        el.onpointerdown = e => { e.preventDefault(); hit(it); };
+        sky.appendChild(el); items.push(it);
+      });
+      $('#plT').innerHTML = PLU.name ? `Trouve : <b>${esc(target.fr)}</b>` : '<span class="mut">Écoute bien…</span>';
+      say(target.arName); speed = 50 + wave * 6;
+    };
+    const lose = () => { lives--; upd(); fx('ko'); letterScore(target.id, -1); if (!lives) end(); };
+    const hit = it => {
+      if (over || lock) return;
+      if (it.l === target) { lock = true; score += 1 + Math.floor(wave / 5); upd(); fx('ok'); letterScore(target.id, 1); it.el.classList.add('ok'); setTimeout(spawn, 380); }
+      else { it.el.classList.add('ko'); items = items.filter(x => x !== it); setTimeout(() => it.el.remove(), 300); lose(); }
+    };
+    const end = () => {
+      over = true; cancelAnimationFrame(raf); const best = S.games.pl || 0; if (score > best) S.games.pl = score; addXP(Math.min(30, score)); save(); fx('end');
+      setTimeout(() => { stopAudio(); box.style.textAlign = 'center'; box.innerHTML = `<div class="end" style="padding:10px"><div class="em">${score > best ? '🏆' : '🌧️'}</div><h2 style="justify-content:center">${score} points</h2><p>${score > best ? 'Nouveau record !' : 'Record : ' + best}</p><button class="btn big" onclick="render()">Rejouer</button></div>`; }, 700);
+    };
+    const loop = ts => {
+      if (over || !document.body.contains(sky)) return;
+      const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+      if (!lock) items.forEach(it => { it.y += speed * dt; it.el.style.transform = `translateY(${it.y}px)`; });
+      const t = items.find(it => it.l === target);
+      if (!lock && t && t.y > H - 72) { lock = true; t.el.classList.add('ko'); toast(`C’était ${target.fr} ${target.ar}`); lose(); if (!over) setTimeout(spawn, 1000); }
+      raf = requestAnimationFrame(loop);
+    };
+    upd(); spawn(); raf = requestAnimationFrame(loop);
+  };
+};
+// ----- Les points -----
+const DOTS = {ba: '1 point dessous', ta: '2 points dessus', tha: '3 points dessus', nun: '1 point dessus', ya: '2 points dessous', jim: '1 point dedans', ha2: 'Aucun point', kha: '1 point dessus', dal: 'Aucun point', dhal: '1 point dessus', ra: 'Aucun point', zay: '1 point dessus', sin: 'Aucun point', shin: '3 points dessus', sad: 'Aucun point', dad: '1 point dessus', tta: 'Aucun point', zza: '1 point dessus', ayn: 'Aucun point', ghayn: '1 point dessus', fa: '1 point dessus', qaf: '2 points dessus'};
+const DOTOPTS = ['Aucun point', '1 point dessus', '1 point dessous', '1 point dedans', '2 points dessus', '2 points dessous', '3 points dessus'];
+// squelette sans points de chaque lettre (forme isolée)
+const SKEL = {ba: 'ٮ', ta: 'ٮ', tha: 'ٮ', nun: 'ں', ya: 'ى', jim: 'ح', ha2: 'ح', kha: 'ح', dal: 'د', dhal: 'د', ra: 'ر', zay: 'ر', sin: 'س', shin: 'س', sad: 'ص', dad: 'ص', tta: 'ط', zza: 'ط', ayn: 'ع', ghayn: 'ع', fa: 'ڡ', qaf: 'ٯ'};
+const twinForm = l => l.ar;
+function qDots(l) {
+  const gi = TWINS.indexOf(twinGroup(l));
+  return mcq({prompt: `Ajoute les points à ce squelette pour écrire « ${l.fr} » (${PHON[l.id]})`, big: SKEL[l.id], bigAr: 1, opts: optsFrom(DOTS[l.id], shuffle(DOTOPTS)), say: l.arName, letter: l.id, why: `${l.fr} s’écrit ${twinForm(l, gi)}`});
+}
+function qTwinFind(l) {
+  const g = twinGroup(l), gi = TWINS.indexOf(g);
+  const wr = g.filter(x => x !== l.id).map(x => twinForm(LID[x], gi)).concat(pick(L.filter(x => !g.includes(x.id) && x.join), 3).map(x => x.ar));
+  return mcq({prompt: `Où est « ${l.fr} » (${PHON[l.id]}) ?`, opts: optsFrom(twinForm(l, gi), wr, 1), two: 1, say: l.arName, letter: l.id});
+}
+function qTwinName(l) {
+  const g = twinGroup(l), gi = TWINS.indexOf(g);
+  const wr = g.filter(x => x !== l.id).map(x => LID[x].fr).concat(pick(L.filter(x => !g.includes(x.id)), 3).map(x => x.fr));
+  return mcq({prompt: 'Regarde bien les points : quelle est cette lettre ?', big: twinForm(l, gi), bigAr: 1, opts: optsFrom(l.fr, wr), say: l.arName, letter: l.id});
+}
+window.pointsGame = () => {
+  const ls = TWINS.flat().map(id => LID[id]);
+  const qs = pick(ls, 5).map(qDots).concat(pick(ls, 4).map(qTwinFind), pick(ls, 3).map(qTwinName));
+  runSession({title: 'Les points', qs: shuffle(qs), exId: 'points', again: pointsGame});
+};
+// ----- Vrai ou faux éclair -----
+R.vf = () => `${backBtn('Vrai ou faux éclair')}<div class="card" id="vfBox" style="text-align:center"><div class="em" style="font-size:54px">⚡</div><p>Une lettre et une phrase s’affichent : <b>vrai ou faux ?</b> Réponds le plus vite possible pendant <b>60 secondes</b>. Les bonnes réponses d’affilée font monter le multiplicateur.</p><p class="mut">Record : ${S.games.vf || 0} points</p><button class="btn big" id="vfGo">C’est parti ▶</button></div>`;
+after.vf = () => {
+  $('#vfGo').onclick = () => {
+    const box = $('#vfBox'); let score = 0, combo = 0, left = 60, cur = null, busy = false, over = false;
+    const gen = () => {
+      const l = pick(L, 1)[0], truth = Math.random() < .5;
+      const o = truth ? l : (Math.random() < .6 && twinOf(l)) || pick(L.filter(x => x !== l), 1)[0];
+      const kind = rnd(3);
+      if (kind === 2 && l.join && o.join) { const p = 1 + rnd(3); return {l, truth, big: form(o, p), claim: `C’est <span class="ar" style="font-size:26px">${l.ar}</span> en forme « ${POS[p].toLowerCase()} »`, fix: `C’était ${o.fr}`}; }
+      return {l, truth, big: l.ar, claim: kind === 1 ? `Se prononce « ${esc(PHON[o.id])} »` : `S’appelle <b>${esc(o.fr)}</b>`, fix: `${l.fr} : « ${PHON[l.id]} »`};
+    };
+    const show = () => {
+      if (over) return; cur = gen(); busy = false;
+      box.innerHTML = `<div class="timer"><i id="vfT" style="width:${left / 60 * 100}%"></i></div><div class="hud"><span>⭐ ${score}</span><span>${combo >= 4 ? '🔥 x' + (1 + Math.floor(combo / 4)) : ''}</span><span id="vfS">${left} s</span></div>
+        <div class="qbig ar pop" style="margin:0">${esc(cur.big)}</div><div class="claim">${cur.claim}</div>
+        <div class="opts two" style="margin-top:16px"><button class="opt vfb no" data-v="0">✗ Faux</button><button class="opt vfb yes" data-v="1">✓ Vrai</button></div><div class="mut small" id="vfFix" style="min-height:20px;margin-top:10px"></div>`;
+      $$('.vfb', box).forEach(b => b.onclick = () => {
+        if (busy) return; busy = true; const ok = !!+b.dataset.v === cur.truth;
+        if (ok) { combo++; score += 1 + Math.floor(combo / 4); b.classList.add('good'); fx('ok'); letterScore(cur.l.id, 1); setTimeout(show, 300); }
+        else { combo = 0; b.classList.add('bad', 'shake'); fx('ko'); letterScore(cur.l.id, -1); $('#vfFix').textContent = cur.truth ? 'C’était vrai !' : cur.fix; setTimeout(show, 1200); }
+      });
+    };
+    const iv = setInterval(() => {
+      if (!$('#vfBox')) return clearInterval(iv);
+      left--; const s = $('#vfS'); if (s) s.textContent = left + ' s'; const tb = $('#vfT'); if (tb) tb.style.width = left / 60 * 100 + '%';
+      if (left <= 0) { clearInterval(iv); over = true; const best = S.games.vf || 0; if (score > best) S.games.vf = score; addXP(Math.min(30, score)); save(); fx('end');
+        box.innerHTML = `<div class="end" style="padding:10px"><div class="em">${score > best ? '🏆' : '⚡'}</div><h2 style="justify-content:center">${score} points</h2><p>${score > best ? 'Nouveau record !' : 'Record : ' + best}</p><button class="btn big" onclick="render()">Rejouer</button></div>`; }
+    }, 1000);
+    show();
+  };
+};
+// ----- L'ordre de l'alphabet -----
+function qAfter(i) { const l = L[i], r = L[i + 1]; return mcq({prompt: `Quelle lettre vient juste après ${l.fr} ${l.ar} ?`, opts: optsFrom(r.ar, uniq([L[i + 2], L[i - 1], ...pick(L, 4)].filter(x => x && x !== r && x !== l).map(x => x.ar)), 1), two: 1, say: r.arName, letter: r.id}); }
+function qBefore(i) { const l = L[i], r = L[i - 1]; return mcq({prompt: `Quelle lettre vient juste avant ${l.fr} ${l.ar} ?`, opts: optsFrom(r.ar, uniq([L[i - 2], L[i + 1], ...pick(L, 4)].filter(x => x && x !== r && x !== l).map(x => x.ar)), 1), two: 1, say: r.arName, letter: r.id}); }
+function rOrder(q, b, f) {
+  const pool = shuffle(q.seq.map((l, i) => ({l, i}))), built = [];
+  b.innerHTML = `<div class="prompt">Remets ces lettres dans l’ordre de l’alphabet</div><p class="mut small" style="margin-top:-6px">La première se place à droite, comme en arabe.</p>
+    <div class="built ar split" id="bd"></div><div class="tiles">${pool.map((p, k) => `<button class="lt ar" data-k="${k}">${p.l.ar}</button>`).join('')}</div>
+    <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo">↩️ Effacer la dernière</button></div>`;
+  f.innerHTML = `<button class="btn big" id="bOk" disabled>Valider</button>`;
+  const draw = () => { $('#bd').innerHTML = built.map(k => `<span>${pool[k].l.ar}</span>`).join(''); $('#bOk').disabled = built.length !== pool.length; };
+  $$('.lt', b).forEach(t => t.onclick = () => { if (SES.answered) return; const k = +t.dataset.k; built.push(k); t.classList.add('used'); say(pool[k].l.arName); draw(); });
+  $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
+  $('#bOk').onclick = () => answer(built.every((k, j) => pool[k].i === j), 'Le bon ordre :', `<span class="ar" style="font-size:30px">${q.seq.map(l => l.ar).join(' ')}</span>`, null);
+}
+window.ordreGame = () => {
+  const qs = [];
+  for (let k = 0; k < 4; k++) { const i = rnd(24); qs.push({type: 'order', seq: L.slice(i, i + 5)}); }
+  pick([...Array(27).keys()], 4).forEach(i => qs.push(qAfter(i)));
+  pick([...Array(27).keys()].map(i => i + 1), 3).forEach(i => qs.push(qBefore(i)));
+  runSession({title: 'L’ordre de l’alphabet', qs: shuffle(qs), exId: 'ordre', again: ordreGame});
 };
 // Écoute et trouve
 let ECO = {mode: 'l'};
@@ -1104,6 +1373,7 @@ R.me = () => {
   <textarea id="meCode" placeholder="Colle ici un code de sauvegarde pour le récupérer" style="margin-top:10px"></textarea>
   <button class="btn big sec" id="meImp" style="margin-top:8px">📥 Récupérer avec ce code</button></div>
   <h3>⚙️ Réglages</h3><div class="card">
+  <div style="padding:4px 0 10px"><div style="margin-bottom:6px">Thème</div><div class="thgrid" id="meTheme">${THEMES.map(([k, t, c1, c2]) => `<button data-k="${k}" class="${S.set.theme === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${t}</button>`).join('')}</div></div>
   <div class="sw"><span>Afficher la lecture (translittération)</span><button class="tg ${S.set.tr ? 'on' : ''}" data-set="tr"></button></div>
   <div class="sw"><span>Voix plus lente</span><button class="tg ${S.set.rate < 1 ? 'on' : ''}" data-set="rate"></button></div>
   <div class="sw"><span>Bruitages (bonne / mauvaise réponse)</span><button class="tg ${S.set.fx ? 'on' : ''}" data-set="fx"></button></div>
@@ -1111,6 +1381,8 @@ R.me = () => {
   <button class="btn big sec" id="meReset" style="margin-top:10px;color:var(--ko)">Tout remettre à zéro</button>
   <p class="mut small" style="text-align:center;margin-top:16px">Alif · d’après le livret « أَرَبْ »</p>`;
 };
+const THEMES = [['nuitverte', 'Nuit verte', '#06261f', '#d9b25a'], ['nuit', 'Nuit & or', '#0c1631', '#d9b25a'], ['kiswa', 'Kiswa', '#0b0b0d', '#cfa349'], ['manuscrit', 'Manuscrit', '#2b1d12', '#8e2a1f'], ['fajr', 'Fajr (aube)', '#fbf4f0', '#6b4fa0'], ['andalousie', 'Andalousie', '#fffaf4', '#b5482b'], ['emeraude', 'Émeraude', '#0b5c46', '#c79536'], ['zellige', 'Zellige', '#faf7f0', '#137c85']];
+function applyTheme() { const q = new URLSearchParams(location.search).get('theme'); const th = THEMES.find(x => x[0] === (q || S.set.theme)) || THEMES[0]; document.documentElement.dataset.theme = th[0]; $('meta[name=theme-color]').content = th[2]; }
 const exportCode = () => 'ALIF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 after.me = () => {
   $('#meExp').onclick = async () => {
@@ -1126,7 +1398,8 @@ after.me = () => {
     } catch (e) { toast('Ce code n’est pas valide.'); }
   };
   $$('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; if (k === 'rate') S.set.rate = S.set.rate < 1 ? 1 : 0.8; else S.set[k] = S.set[k] ? 0 : 1; save(); render(); });
-  $('#meReset').onclick = () => { const m = modal(`<h2>Tout remettre à zéro ?</h2><p>XP, leçons, records… tout sera effacé. Pense à copier ton code de sauvegarde avant.</p><div class="row"><button class="btn sec" style="flex:1" id="mNo">Annuler</button><button class="btn" style="flex:1;background:var(--ko);box-shadow:0 3px 0 #9e2c1b" id="mYes">Effacer</button></div>`); $('#mNo', m).onclick = () => m.remove(); $('#mYes', m).onclick = () => { S = defState(); save(); m.remove(); render(); }; };
+  $$('#meTheme button').forEach(b => b.onclick = () => { S.set.theme = b.dataset.k; S.set.themeChosen = 1; save(); applyTheme(); render(); });
+  $('#meReset').onclick = () => { const m = modal(`<h2>Tout remettre à zéro ?</h2><p>XP, leçons, records… tout sera effacé. Pense à copier ton code de sauvegarde avant.</p><div class="row"><button class="btn sec" style="flex:1" id="mNo">Annuler</button><button class="btn" style="flex:1;background:var(--ko);box-shadow:0 3px 0 var(--koT);color:#fff" id="mYes">Effacer</button></div>`); $('#mNo', m).onclick = () => m.remove(); $('#mYes', m).onclick = () => { S = defState(); save(); m.remove(); render(); }; };
 };
 
 /* ---------- Démarrage ---------- */
@@ -1149,7 +1422,7 @@ window.allSpeech = allSpeech;
 if (location.search.includes('speech')) {
   document.body.innerHTML = '<pre id="sp"></pre>'; document.getElementById('sp').textContent = JSON.stringify(allSpeech());
 } else {
-  updHeader(); setTab('home'); loadSounds();
+  applyTheme(); updHeader(); setTab('home'); loadSounds();
   if (!IS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
