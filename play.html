@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alif · Joueur</title>
+<style>
+@font-face{font-family:'Amiri';src:url('polices/Amiri-Regular.ttf')}
+body{margin:0;min-height:100vh;background:#082e25;color:#f4ecd8;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px;box-sizing:border-box;text-align:center}
+h1{color:#e0b862;letter-spacing:.2em;margin:0}
+[hidden]{display:none!important}
+input,button{font:700 20px system-ui,sans-serif;width:100%;max-width:360px;box-sizing:border-box;padding:16px;border-radius:16px;border:2px solid #e0b862}
+input{text-align:center;background:#0c372d;color:#f4ecd8}
+button{background:#0c372d;color:#f4ecd8}
+button.go{background:#e0b862;color:#10261f}
+button.ar{font:700 38px 'Amiri',serif;direction:rtl}
+button.sel{background:#e0b862;color:#10261f}
+button.good{background:#2fbf8f;color:#06261f;border-color:#2fbf8f}
+#opts{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center}
+#me{font-weight:700;color:#e0b862}
+</style>
+</head>
+<body>
+<h1>ALIF</h1>
+<form id="f"><input id="name" maxlength="14" placeholder="Ton prénom" autocomplete="off"><button class="go" style="margin-top:12px">Jouer</button></form>
+<div id="me"></div>
+<div id="st">…</div>
+<div id="opts"></div>
+<script src="net.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const code = location.hash.slice(1).toUpperCase();
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
+const mid = store('alif_mid') || Math.random().toString(36).slice(2, 12);
+store('alif_mid', mid);
+let name = '', room = null, cur = null, picked = {};
+$('#name').value = store('alif_name');
+const join = () => { if (room && name) room.send('c', {t: 'join', mid, name}); };
+
+function render() {
+  const box = $('#opts'); box.innerHTML = '';
+  if (!name) return;
+  const me = cur && cur.board && cur.board.find(p => p.id === mid);
+  $('#me').textContent = name + (me ? ' · ' + me.s + ' point' + (me.s > 1 ? 's' : '') : '');
+  if (!cur) { $('#st').textContent = 'En attente de la télé…'; return; }
+  if (cur.m === 'end') { $('#st').textContent = 'La partie est terminée.'; return; }
+  if (!cur.ch) { $('#st').textContent = 'Regarde la télé 📺'; return; }
+  const mine = picked[cur.qid];
+  $('#st').textContent = !cur.shown ? (mine === undefined ? 'Ta réponse ?' : 'Réponse envoyée ✔') : mine === undefined ? 'Trop tard !' : mine === cur.good ? 'Bravo ! ✅' : 'Raté ❌';
+  cur.ch.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.textContent = o.t; b.className = (o.ar ? 'ar ' : '') + (cur.shown && i === cur.good ? 'good' : mine === i ? 'sel' : '');
+    b.disabled = cur.shown || mine !== undefined;
+    b.onclick = () => { picked[cur.qid] = i; room.send('c', {t: 'ans', mid, q: cur.qid, k: i}); render(); };
+    box.appendChild(b);
+  });
+}
+
+$('#f').onsubmit = e => {
+  e.preventDefault();
+  name = $('#name').value.trim(); if (!name) return;
+  store('alif_name', name); $('#f').hidden = true; join(); render();
+};
+
+(async () => {
+  if (!ALNet.codeOk(code)) { $('#st').textContent = 'Scanne le QR code affiché sur la télé.'; $('#f').hidden = true; return; }
+  room = await ALNet.join(code, ['h'], (t, m) => { cur = m; render(); }, join);
+  if (!room) { $('#st').textContent = 'Pas de connexion internet. Recharge la page.'; return; }
+  $('#st').textContent = ''; join(); setInterval(join, 8000); render();
+})();
+</script>
+</body>
+</html>
