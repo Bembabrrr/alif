@@ -85,7 +85,7 @@ function fit() {
 }
 function board(list) {
   const b = $('#x-board'); b.hidden = !list.length;
-  b.innerHTML = list.map(p => `<span class="${p.ok ? 'ok' : p.a ? 'a' : ''}">${esc(p.n)} · ${+p.s}</span>`).join('');
+  b.innerHTML = list.map(p => `<span class="${p.ok ? 'ok' : p.a ? 'a' : ''}">${esc(p.n)} · ${+p.s}${p.b ? ' ⚡' : ''}</span>`).join('');
 }
 let lastKey = '';
 function show(st) {
