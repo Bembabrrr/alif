@@ -65,7 +65,7 @@ const ALNet = (() => {
     let inbox = Promise.resolve();
     return new Promise(res => {
       let done = false;
-      const to = setTimeout(() => { if (!done) { done = true; room.mq.close(); res(null); } }, 7000);
+      const to = setTimeout(() => { if (!done) { done = true; room.mq.close(); res(null); } }, 15000);
       room.mq = mqtt(BROKERS[+code[5] - 1], 'al' + Math.random().toString(36).slice(2, 12), subs.map(s => base + s),
         (t, p) => { inbox = inbox.then(async () => { const m = await unseal(p); if (m) onMsg(t.slice(base.length), m); }).catch(() => {}); },
         () => { if (!done) { done = true; clearTimeout(to); res(room); } if (onUp) onUp(room); },
