@@ -5,7 +5,7 @@ const ALRemote = (() => {
   const R = {on: false, room: null, tvAt: 0, players: {}, done: {}, timer: null, last: ''};
 
   const board = st => Object.values(R.players)
-    .map(p => ({id: p.id, n: p.n, s: p.s, a: st && p.k === st.qid ? 1 : 0, ok: st && st.shown && p.k === st.qid && p.r ? 1 : 0}))
+    .map(p => ({id: p.id, n: p.n, s: p.s, a: st && p.k === st.qid ? 1 : 0, ok: st && st.shown && p.k === st.qid && p.r ? 1 : 0, b: st && st.shown && p.k === st.qid && p.b ? 1 : 0}))
     .sort((a, b) => b.s - a.s);
 
   function state() {
@@ -13,7 +13,9 @@ const ALRemote = (() => {
     // première révélation de la question : on corrige et on compte les points
     if (st.qid && st.shown && !R.done[st.qid]) {
       R.done[st.qid] = 1;
-      Object.values(R.players).forEach(p => { if (p.k === st.qid) { p.r = !!TVCheck(p.a); if (p.r) p.s++; } });
+      Object.values(R.players).forEach(p => { p.b = 0; if (p.k === st.qid) { p.r = !!TVCheck(p.a); if (p.r) p.s++; } });
+      // jeux de vitesse : le plus rapide parmi les bonnes réponses gagne 1 point de plus
+      if (st.fast) { const ok = Object.values(R.players).filter(p => p.k === st.qid && p.r).sort((x, y) => x.t - y.t); if (ok.length) { ok[0].s++; ok[0].b = 1; } }
     }
     if (st.qid && !st.shown && R.done[st.qid]) delete st.pq; // question déjà corrigée : plus de réponses
     return Object.assign({}, st, {board: board(st)});
@@ -53,7 +55,7 @@ const ALRemote = (() => {
       sync();
     } else if (m.t === 'ans') {
       const p = R.players[id], st = state();
-      if (p && st && st.pq && !st.shown && m.q === st.qid && p.k !== st.qid) { p.k = st.qid; p.a = m.k; p.r = false; sync(); }
+      if (p && st && st.pq && !st.shown && m.q === st.qid && p.k !== st.qid) { p.k = st.qid; p.a = m.k; p.r = false; p.t = Date.now(); sync(); }
     }
   }
 
