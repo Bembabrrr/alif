@@ -1,0 +1,279 @@
+'use strict';
+/* ---------- Mode TV ----------
+   Pour la recopie d'écran du téléphone sur la télé. Tout passe par un seul lecteur de « diapos » :
+   {h: html, s: [sons], rep: 1 si une réponse reste à révéler, as: son de la réponse}
+   Dans le html : .ans = caché jusqu'à la réponse, .ok = mis en vert à la réponse. */
+(() => {
+const css = document.createElement('style');
+css.textContent = `
+#tv{position:fixed;inset:0;z-index:30;background:var(--bg);background-image:var(--pat);display:flex;flex-direction:column;
+  padding:2vh max(4vw,env(safe-area-inset-right)) 2vh max(4vw,env(safe-area-inset-left))}
+#tv .tvtop{display:flex;align-items:center;gap:2vw;color:var(--gold);font:700 5vh/1.2 'Amiri',Georgia,serif}
+#tv .tvtop b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tv .tvtop span{font:700 4vh system-ui,sans-serif;color:var(--mut)}
+#tv .stage{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;font-size:6vh;line-height:1.35}
+#tv .stage>div{width:100%}
+#tv .bar2{display:flex;gap:2vw;justify-content:center;padding-top:1.5vh}
+#tv .bar2 button,#tv .tvx{background:var(--card);border:2px solid var(--gold);border-radius:99px;font-weight:700;font-size:4.5vh;padding:1.6vh 3vw;min-width:12vw}
+#tv .bar2 button.go{background:var(--gold);color:var(--onGold)}
+#tv .bar2 button.on{background:var(--ok);border-color:var(--ok);color:#06261f}
+#tv .bar2 button:disabled{opacity:.3}
+#tv .tvx{font-size:3.5vh;padding:1vh 2.5vw;min-width:0}
+#tv .menu{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5vh 2vw;align-content:safe center;padding:2vh 0}
+#tv .menu button{background:var(--card);border:2px solid var(--line);border-radius:4vh;padding:3vh 1.5vw;font-size:4.5vh;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;min-height:22vh}
+#tv .menu button i{font-style:normal;font-size:9vh;line-height:1.35;color:var(--gold)}
+#tv .menu button small{font-size:3vh;font-weight:500;color:var(--mut)}
+#tv .stage .ar,#tv .stage .qr{line-height:1.5}
+#tv .xl{font-size:4.6em;line-height:1.35!important}
+#tv .lg{font-size:2.6em}
+#tv .md{font-size:1.7em}
+#tv .sub{color:var(--mut);font-size:.8em}
+#tv .gold{color:var(--gold)}
+#tv .forms{display:flex;direction:rtl;justify-content:center;gap:3vw}
+#tv .forms div{background:var(--card);border:1px solid var(--line);border-radius:3vh;padding:0 2.5vw;min-width:15vw}
+#tv .forms small{display:block;direction:ltr;font-size:.55em;color:var(--mut);padding-bottom:.4em}
+#tv .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:2vh 2vw}
+#tv .grid>div{background:var(--card);border:3px solid var(--line);border-radius:3vh;padding:.2em .8em;min-width:20vw}
+#tv .ans{visibility:hidden}
+#tv .shown .ans{visibility:visible}
+#tv .shown .ok{border-color:var(--ok);background:var(--okl)}
+#tv .lesson{max-width:88vw;margin:0 auto}
+#tv .lesson .card,#tv .lesson .rule,#tv .lesson .warn{margin:.4em 0}
+#tv .lesson [style*="font-size"],#tv .lesson .big-ar{font-size:1.5em!important}
+#tv .lesson .small,#tv .lesson .mut{font-size:.85em}
+#tv .lesson .row{justify-content:center}
+#tv .turn{display:none;position:absolute;inset:0;z-index:2;background:var(--bg);align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:20px;font-size:22px;padding:30px}
+@media (orientation:portrait){#tv .turn{display:flex}}
+`;
+document.head.appendChild(css);
+
+const T = {on: false, menus: [], deck: null, i: 0, auto: false, tok: 0, lock: null};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const arSize = t => { const n = strip(t).length; return n <= 5 ? 'xl' : n <= 14 ? 'lg' : 'md'; };
+const big = (t, cls) => `<div class="ar ${cls || arSize(t)}">${esc(t)}</div>`;
+const grid = (items, cls = '') => `<div class="grid ${cls}">${items.join('')}</div>`;
+
+/* ----- Diapos ----- */
+const letterSlide = l => ({s: [l.arName], h: `<div class="ar xl gold">${l.ar}</div>
+  <div class="md"><b>${esc(l.fr)}</b> <span class="sub">son : ${esc(l.sound)}</span></div>
+  <div class="forms ar">${[0, 1, 2, 3].map(p => `<div><span class="md">${form(l, p)}</span><small>${POS[p]}</small></div>`).join('')}</div>`});
+const sylSlide = (l, long) => {
+  const f = long ? sylLong : syl;
+  return {s: ['a', 'i', 'u'].map(v => f(l, v)), h: `<div class="forms ar">${['a', 'i', 'u'].map(v => `<div data-say="${esc(f(l, v))}"><span class="lg">${f(l, v)}</span><small>${esc(sylTr(l, v, long))}</small></div>`).join('')}</div>`};
+};
+const wordSlide = (w, tr) => ({s: [w], h: `${big(w)}${tr ? `<div class="md sub">${esc(tr)}</div>` : ''}`});
+
+// Une leçon écrite → des diapos : un mot géant par exemple, le texte regroupé
+function lessonSlides(id) {
+  const le = LESSONS.find(x => x.id === id);
+  if (le.letters !== undefined) return LSET[le.letters].map(letterSlide);
+  const box = document.createElement('div'); box.innerHTML = lessonHTML(id);
+  const out = []; let txt = '';
+  const flush = () => { if (txt) out.push({s: [], h: `<div class="lesson">${txt}</div>`}); txt = ''; };
+  for (const el of box.children) {
+    if (el.matches('.chips')) {
+      flush();
+      const letters = $$('[data-letter]', el);
+      if (letters.length) out.push({s: [], h: grid(letters.map(c => `<div class="ar md">${LID[c.dataset.letter].ar}</div>`))});
+      else $$('[data-say]', el).forEach(c => out.push(wordSlide(c.dataset.say, $('small', c).textContent)));
+    } else if (el.matches('table')) {
+      flush();
+      if ($('[data-letter]', el)) L.forEach(l => out.push(letterSlide(l)));
+      else L.forEach(l => out.push(sylSlide(l)));
+    } else {
+      if (el.matches('h3, .card') || txt.length > 380) flush();
+      if (!/Touche/.test(el.textContent)) txt += el.outerHTML;
+    }
+  }
+  flush();
+  return out;
+}
+
+// Une question des exercices (mcq, tap, build, match, order) → question puis réponse
+function qSlide(q) {
+  if (q.type === 'mcq') {
+    const s = q.audio ? [q.audio] : [];
+    return {rep: 1, s, as: q.say || q.audio, h: `<div>${esc(q.prompt)}</div>
+      ${q.audio ? '<div class="lg">🔊</div>' : ''}${q.big ? `<div class="${q.qr ? 'qr' : 'ar'} lg">${esc(q.big)}</div>` : ''}${q.html ? `<div class="md">${q.html}</div>` : ''}
+      ${grid(q.opts.map(o => `<div class="${o.ok ? 'ok' : ''} ${o.ar ? 'ar md' : ''} ${o.qr ? 'qr' : ''}">${esc(o.t)}</div>`))}
+      ${q.why ? `<div class="ans sub">${esc(q.why)}</div>` : ''}`};
+  }
+  if (q.type === 'tap') {
+    const has = u => q.tset.includes(u.b), n = units(q.word).filter(has).length;
+    return {rep: 1, s: [q.word], as: q.word, h: `<div>Trouvez <b>${esc(q.name.fr)}</b> <span class="ar gold">${q.name.ar}</span> dans ce mot</div>
+      <div class="word ar xl">${wordSpans(q.word, {cls: (i, u) => has(u) ? 'mark' : ''})}</div>
+      <div class="ans">${n ? `Il y en a <b>${n}</b>` : 'Il n’y en a pas !'}</div>`};
+  }
+  if (q.type === 'build') {
+    const letters = [...strip(q.word)].filter(isLetter), split = q.mode === 'split';
+    return {rep: 1, s: split ? [] : [q.word], as: q.word, h: split
+      ? `<div>Quelles lettres voyez-vous, dans l’ordre ?</div>${big(q.word)}<div class="ans ar lg gold">${letters.join(' · ')}</div>`
+      : `<div>Formez le mot « <b>${esc(q.meaning)}</b> »</div><div class="ar lg">${shuffle(letters).join(' · ')}</div><div class="ans ar xl gold">${esc(q.word)}</div>`};
+  }
+  if (q.type === 'match') {
+    const right = shuffle(q.pairs.map(p => p[1]));
+    return {rep: 1, s: [], h: `<div>${esc(q.prompt)}</div>${grid(q.pairs.map(p => `<div class="ar md">${esc(p[0])}</div>`))}<div style="height:2vh"></div>${grid(right.map(t => `<div class="ar md">${esc(t)}</div>`))}
+      <div class="ans md ar gold">${q.pairs.map(p => `${esc(p[0])} ← ${esc(p[1])}`).join(' &nbsp; ')}</div>`};
+  }
+  return {rep: 1, s: [], h: `<div>Dans quel ordre sont ces lettres dans l’alphabet ?</div><div class="ar lg">${shuffle(q.seq).map(l => l.ar).join('   ·   ')}</div>
+    <div class="ans ar lg gold">${q.seq.map(l => l.ar).join('   ·   ')}</div>`};
+}
+
+// Récupère les questions d'un exercice existant sans ouvrir la séance du téléphone
+function capture(run) {
+  const real = runSession; let got = null;
+  runSession = c => { got = c; };
+  try { run(); } finally { runSession = real; }
+  return got ? got.qs : [];
+}
+
+function exoDeck(it) {
+  if (it.id === 'combine') {
+    const C = D.COMBINE;
+    return [{rep: 1, s: [], h: `<div>Formez <b>${C.words.length} mots</b> avec ces 3 lettres</div><div class="ar xl gold">${C.letters.join(' ')}</div>${grid(C.words.map(w => `<div class="ar md"><span class="ans">${esc(w)}</span></div>`))}`}];
+  }
+  const r = D.READ.find(x => x.id === it.id);
+  if (r) return r.w.split(' ').map(w => ({rep: 1, s: [], as: w, h: `<div>Lisez ce mot</div>${big(w)}<div class="ans md gold">${hasVowels(w) ? esc(translit(w)) : '🔊'}</div>`}));
+  return capture(it.run).map(qSlide);
+}
+
+const quranSlides = s => s.v.map((v, i) => ({s: [v[3] ? 'q:' + v[3] : v[0]], h: `<div class="qr ${v[0].length < 40 ? 'lg' : 'md'}">${esc(v[0])}</div>
+  <div class="gold"><i>${esc(v[1])}</i></div><div class="sub">${esc(v[2])}</div>`}));
+
+function vfSlides(n) {
+  return pick(L, n).map(l => {
+    const truth = Math.random() < .5, o = truth ? l : twinOf(l) || pick(L.filter(x => x !== l), 1)[0];
+    return {rep: 1, s: [], as: l.arName, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
+      <div class="ans md gold">${truth ? '✓ Vrai' : `✗ Faux : c’est ${esc(l.fr)}`}</div>`};
+  });
+}
+
+const quizSlides = qs => pick(qs, 12).map(qSlide);
+
+/* ----- Menus ----- */
+// item : [icône, titre, sous-titre, action]
+const rootMenu = () => ({title: 'Alif · Mode TV', items: [
+  ['أ', 'Les lettres', 'Alphabet et syllabes', () => openMenu(lettersMenu())],
+  ['📖', 'Le cours', `${LESSONS.length} leçons`, () => openMenu({title: 'Le cours', items: LESSONS.map(l => [l.ic, l.title, '', () => play(l.title, lessonSlides(l.id))])})],
+  ['☪', 'Coran & prières', 'Écouter et répéter', () => openMenu({title: 'Coran & prières', items: D.QURAN.map(s => [s.ar, s.title, `${s.v.length} lignes`, () => play(s.title, quranSlides(s))])})],
+  ['⚡', 'Jeux en famille', 'On répond tous ensemble', () => openMenu(gamesMenu())],
+  ['✎', 'Exercices', 'Ceux du livret', () => openMenu({title: 'Exercices', items: EXOS.flatMap(g => g.items).filter(it => it.id !== 'write').map(it => [it.ic, it.t, it.s, () => play(it.t, exoDeck(it))])})]
+]});
+const lettersMenu = () => ({title: 'Les lettres', items: [
+  ['أ ب ت', 'L’alphabet', '28 lettres et leurs formes', () => play('L’alphabet', L.map(letterSlide))],
+  ['بَ', 'Voyelles brèves', 'ba, bi, bou', () => play('Voyelles brèves', L.slice(1).map(l => sylSlide(l)))],
+  ['بَا', 'Voyelles longues', 'bâ, bî, boû', () => play('Voyelles longues', L.slice(1).map(l => sylSlide(l, 1)))]
+]});
+const gamesMenu = () => ({title: 'Jeux en famille', items: [
+  ['؟', 'Quelle est cette lettre ?', '', () => play('Quelle est cette lettre ?', quizSlides(L.map(l => qLetterName(l, L))))],
+  ['👂', 'Écoute et trouve', '', () => play('Écoute et trouve', quizSlides(L.map(l => qLetterAudio(l, L))))],
+  ['✓✗', 'Vrai ou faux', '', () => play('Vrai ou faux', vfSlides(12))],
+  ['ٮ', 'Les points', 'Les lettres jumelles', () => play('Les points', capture(pointsGame).map(qSlide))],
+  ['🔨', 'Construis le mot', '', () => play('Construis le mot', capture(buildGame).map(qSlide))],
+  ['أ ب', 'L’ordre de l’alphabet', '', () => play('L’ordre de l’alphabet', capture(ordreGame).map(qSlide))],
+  ['☪', 'Quiz du Coran', 'Une sourate au hasard', () => { const s = pick(D.QURAN, 1)[0]; play('Quiz : ' + s.title, capture(() => quranQuiz(s.id)).map(qSlide)); }]
+]});
+
+const root = () => $('#tv');
+const turnHint = '<div class="turn"><div style="font-size:60px">📱↻</div><div>Tourne le téléphone en <b>paysage</b></div><button class="btn sec" data-tv="exit">Quitter le mode TV</button></div>';
+
+function showMenu() {
+  const m = T.menus[T.menus.length - 1];
+  halt(); T.deck = null;
+  root().innerHTML = `<div class="tvtop"><b>${esc(m.title)}</b><button class="tvx" data-tv="back">${T.menus.length > 1 ? '‹ Retour' : '✕ Quitter'}</button></div>
+    <div class="menu">${m.items.map(([ic, t, s], k) => `<button data-tv="item" data-k="${k}"><i class="ar">${esc(ic)}</i>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join('')}</div>${turnHint}`;
+}
+function openMenu(m) { T.menus.push(m); showMenu(); }
+
+/* ----- Lecteur ----- */
+function play(title, deck) {
+  if (!deck.length) return;
+  T.deck = deck; T.i = 0; T.auto = false;
+  root().innerHTML = `<div class="tvtop"><b>${esc(title)}</b><span id="tvN"></span><button class="tvx" data-tv="back">‹ Retour</button></div>
+    <div class="stage" id="tvS"></div>
+    <div class="bar2"><button data-tv="prev" id="tvP">◀</button><button data-tv="say" id="tvSay">🔊</button><button data-tv="auto" id="tvA">▶ Lecture auto</button><button class="go" data-tv="next" id="tvNx"></button></div>${turnHint}`;
+  show(0);
+}
+// réduit le texte tant que la diapo dépasse
+function fit() {
+  const st = $('#tvS'); if (!st) return; const d = st.firstElementChild;
+  st.style.fontSize = ''; let fs = parseFloat(getComputedStyle(st).fontSize);
+  while ((d.scrollHeight > st.clientHeight || d.scrollWidth > st.clientWidth) && fs > 10) { fs -= 1.5; st.style.fontSize = fs + 'px'; }
+}
+function buttons() {
+  if (!T.deck) return;
+  const sl = T.deck[T.i], shown = $('#tvS>div').classList.contains('shown');
+  $('#tvNx').textContent = sl.rep && !shown ? 'Réponse' : T.i === T.deck.length - 1 ? 'Terminer ✓' : 'Suivant ▶';
+  $('#tvP').disabled = !T.i;
+  $('#tvSay').disabled = !(sl.s.length || (shown && sl.as));
+  $('#tvA').classList.toggle('on', T.auto);
+  $('#tvA').textContent = T.auto ? '❚❚ Pause' : '▶ Lecture auto';
+}
+function halt() { T.tok++; stopAudio(); }
+async function playList(list, tok) {
+  for (const t of list) { await say(t); if (tok !== T.tok) return; await sleep(350); if (tok !== T.tok) return; }
+}
+function show(i) {
+  halt(); T.i = i;
+  const sl = T.deck[i];
+  $('#tvS').innerHTML = `<div class="pop">${sl.h}</div>`;
+  $('#tvN').textContent = `${i + 1} / ${T.deck.length}`;
+  buttons(); fit(); if (document.fonts) document.fonts.ready.then(fit);
+  if (T.auto) autoStep(T.tok); else playList(sl.s, T.tok);
+}
+function reveal() {
+  const sl = T.deck[T.i];
+  halt(); $('#tvS>div').classList.add('shown'); fx('ok'); buttons();
+  if (sl.as) return playList([sl.as], T.tok);
+}
+// Lecture auto : son, temps pour répéter (ou réfléchir), réponse, diapo suivante
+async function autoStep(tok) {
+  const sl = T.deck[T.i], t0 = Date.now();
+  await playList(sl.s, tok); if (tok !== T.tok) return;
+  await sleep(sl.rep ? 6000 : Math.max(3000, (Date.now() - t0) * 1.2 + 1000)); if (tok !== T.tok) return;
+  if (sl.rep && !$('#tvS>div').classList.contains('shown')) {
+    $('#tvS>div').classList.add('shown'); fx('ok'); buttons();
+    if (sl.as) await playList([sl.as], tok); if (tok !== T.tok) return;
+    await sleep(3500); if (tok !== T.tok) return;
+  }
+  if (T.i < T.deck.length - 1) show(T.i + 1); else { T.auto = false; buttons(); }
+}
+
+/* ----- Entrée / sortie ----- */
+async function screen(on) {
+  try { if (window.AN && AN.tv) AN.tv(on); } catch (e) {}
+  try {
+    if (on && navigator.wakeLock) T.lock = await navigator.wakeLock.request('screen');
+    else if (T.lock) { await T.lock.release(); T.lock = null; }
+  } catch (e) {}
+}
+function exit() { halt(); T.on = false; T.auto = false; T.deck = null; T.menus = []; root().remove(); screen(false); render(); }
+function back() {
+  if (T.deck) { T.auto = false; showMenu(); }
+  else if (T.menus.length > 1) { T.menus.pop(); showMenu(); }
+  else exit();
+}
+window.startTV = () => {
+  stopAudio(); T.on = true; screen(true);
+  const el = document.createElement('div'); el.id = 'tv'; document.body.appendChild(el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-tv]'); if (!b || b.disabled) return;
+    const a = b.dataset.tv;
+    if (a === 'exit') exit();
+    else if (a === 'back') back();
+    else if (a === 'item') T.menus[T.menus.length - 1].items[+b.dataset.k][3]();
+    else if (a === 'prev') show(T.i - 1);
+    else if (a === 'say') { const sl = T.deck[T.i], shown = $('#tvS>div').classList.contains('shown'); T.auto = false; halt(); buttons(); playList(shown && sl.as ? [sl.as] : sl.s, T.tok); }
+    else if (a === 'auto') { T.auto = !T.auto; halt(); buttons(); if (T.auto) autoStep(T.tok); }
+    else if (a === 'next') {
+      if (T.deck[T.i].rep && !$('#tvS>div').classList.contains('shown')) { T.auto = false; reveal(); }
+      else if (T.i < T.deck.length - 1) show(T.i + 1);
+      else { T.auto = false; showMenu(); }
+    }
+  });
+  T.menus = [rootMenu()]; showMenu();
+};
+const phoneBack = window.handleBack;
+window.handleBack = () => T.on ? (back(), true) : phoneBack();
+addEventListener('resize', () => { if (T.on && T.deck) fit(); });
+})();
