@@ -184,8 +184,32 @@ function exoDeck(it) {
 const quranSlides = s => s.v.map((v, i) => ({s: [v[3] ? 'q:' + v[3] : v[0]], h: `<div class="qr ${v[0].length < 40 ? 'lg' : 'md'}">${esc(v[0])}</div>
   <div class="gold"><i>${esc(v[1])}</i></div><div class="sub">${esc(v[2])}</div>`}));
 
+// Pluie de lettres en multijoueur : la télé dit une lettre, les joueurs la touchent le plus vite possible (+1 bonus au plus rapide)
+function rainSlides(n) {
+  const out = [];
+  for (let r = 0; r < n; r++) {
+    const k = Math.min(5, 3 + Math.floor(r / 3)), ls = pick(LP(), k), t = ls[rnd(k)];
+    out.push({rep: 1, s: [t.arName], as: t.arName, fast: 1, sol: ls.indexOf(t),
+      pq: {t: 'mcq', p: '🌧️ Écoute la lettre et touche-la vite !', au: true, big: '', bc: 'ar', html: '', two: false, o: ls.map(l => ({t: l.ar, c: 'ar'}))},
+      h: `<div>🌧️ Quelle lettre entend-on ? <small>(le plus rapide gagne un bonus)</small></div><div class="lg">🔊</div>${grid(ls.map(l => `<div class="${l === t ? 'ok' : ''} ar md">${l.ar}</div>`))}<div class="ans sub">${esc(t.fr)} ${t.ar}</div>`});
+  }
+  return out;
+}
+// Paires en multijoueur : chaque joueur relie les paires sur son téléphone (+1 bonus au plus rapide sans faute)
+function pairSlides(n) {
+  const out = [];
+  for (let r = 0; r < n; r++) {
+    const pool = r % 2 ? LP().filter(l => l.join) : LP(), ls = pick(pool.length >= 4 ? pool : L, 5);
+    const forme = r % 2 && ls.every(l => l.join);
+    const pairs = ls.map(l => { const p = 1 + rnd(3); return forme ? [l.ar, form(l, p), true, true] : [l.ar, l.fr, true, false]; });
+    const s = qSlide(qMatch(pairs, forme ? 'Relie chaque lettre à l’une de ses formes' : 'Relie chaque lettre à son nom'));
+    s.fast = 1; out.push(s);
+  }
+  return out;
+}
+
 function vfSlides(n) {
-  return pick(L, n).map(l => {
+  return pick(LP(), n).map(l => {
     const truth = Math.random() < .5, o = truth ? l : twinOf(l) || pick(L.filter(x => x !== l), 1)[0];
     return {rep: 1, s: [], as: l.arName, sol: truth ? 0 : 1, pq: {t: 'mcq', p: 'Cette lettre s’appelle « ' + o.fr + ' ». Vrai ou faux ?', au: false, big: l.ar, bc: 'ar', html: '', two: true, o: [{t: 'Vrai', c: ''}, {t: 'Faux', c: ''}]}, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
       <div class="ans md gold">${truth ? '✓ Vrai' : `✗ Faux : c’est ${esc(l.fr)}`}</div>`};
@@ -204,13 +228,15 @@ const rootMenu = () => ({title: 'Alif · Mode TV', items: [
   ['✎', 'Exercices', 'Ceux du livret', () => openMenu({title: 'Exercices', items: EXOS.flatMap(g => g.items).filter(it => it.id !== 'write').map(it => [it.ic, it.t, it.s, () => play(it.t, exoDeck(it))])})]
 ]});
 const lettersMenu = () => ({title: 'Les lettres', items: [
-  ['أ ب ت', 'L’alphabet', '28 lettres et leurs formes', () => play('L’alphabet', L.map(letterSlide))],
+  ['أ ب ت', 'L’alphabet', plActive() ? 'Liste « ' + plActive().n + ' »' : '28 lettres et leurs formes', () => play('L’alphabet', LP().map(letterSlide))],
   ['بَ', 'Voyelles brèves', 'ba, bi, bou', () => play('Voyelles brèves', L.slice(1).map(l => sylSlide(l)))],
   ['بَا', 'Voyelles longues', 'bâ, bî, boû', () => play('Voyelles longues', L.slice(1).map(l => sylSlide(l, 1)))]
 ]});
-const gamesMenu = () => ({title: 'Jeux en famille', items: [
-  ['؟', 'Quelle est cette lettre ?', '', () => play('Quelle est cette lettre ?', quizSlides(L.map(l => qLetterName(l, L))))],
-  ['👂', 'Écoute et trouve', '', () => play('Écoute et trouve', quizSlides(L.map(l => qLetterAudio(l, L))))],
+const gamesMenu = () => ({title: 'Jeux en famille' + (plActive() ? ' · ' + plActive().n : ''), items: [
+  ['🌧️', 'Pluie de lettres', 'Chacun sur son téléphone · le plus rapide gagne', () => play('Pluie de lettres', rainSlides(10))],
+  ['🔗', 'Jeu des paires', 'Relie les paires · le plus rapide gagne', () => play('Jeu des paires', pairSlides(6))],
+  ['؟', 'Quelle est cette lettre ?', '', () => play('Quelle est cette lettre ?', quizSlides(LP().map(l => qLetterName(l, LP()))))],
+  ['👂', 'Écoute et trouve', '', () => play('Écoute et trouve', quizSlides(LP().map(l => qLetterAudio(l, LP()))))],
   ['✓✗', 'Vrai ou faux', '', () => play('Vrai ou faux', vfSlides(12))],
   ['ٮ', 'Les points', 'Les lettres jumelles', () => play('Les points', capture(pointsGame).map(qSlide))],
   ['🔨', 'Construis le mot', '', () => play('Construis le mot', capture(buildGame).map(qSlide))],
@@ -295,7 +321,7 @@ window.TVState = () => {
   }
   const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
   const st = {m: 'slide', title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
-  if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (st.shown) st.sol = sl.sol; }
+  if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (sl.fast) st.fast = 1; if (st.shown) st.sol = sl.sol; }
   return st;
 };
 
