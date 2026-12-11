@@ -105,10 +105,39 @@ function lessonSlides(id) {
 }
 
 // Une question des exercices (mcq, tap, build, match, order) → question puis réponse
-function qSlide(q) {
+// Ce que voient et font les joueurs (pq) et la solution (sol, envoyée seulement à la révélation)
+function qPlayers(q) {
+  if (q.type === 'mcq') return {sol: q.opts.findIndex(o => o.ok), pq: {t: 'mcq', p: q.prompt, au: !!q.audio, big: q.big || '', bc: q.qr ? 'qr' : 'ar', html: q.html || '', two: !!q.two,
+    o: q.opts.map(o => ({t: o.t, c: (o.ar ? 'ar ' : '') + (o.qr ? 'qr' : '')}))}};
+  if (q.type === 'tap') {
+    const U = units(q.word), sol = U.map((u, i) => i).filter(i => q.tset.includes(U[i].b));
+    return {sol, pq: {t: 'tap', p: 'Touche ' + (q.tset.length > 1 && q.name.id === 'ta' ? 'les ت et ة' : 'le ' + esc(q.name.fr) + ' <span class="ar" style="font-size:26px">' + q.name.ar + '</span>') + ' dans ce mot', html: wordSpans(q.word)}};
+  }
+  if (q.type === 'build') {
+    const target = [...strip(q.word)].filter(isLetter), split = q.mode === 'split';
+    const pool = shuffle(target.concat(pick(L.map(l => l.ar).filter(c => !target.includes(c)), 2)));
+    return {sol: target.join(''), pq: {t: 'build', sp: split, p: split ? 'Détache les lettres de ce mot, dans l’ordre (on commence à droite !)' : 'Construis le mot : « ' + q.meaning + ' »', w: split ? q.word : '', pool, n: target.length}};
+  }
+  if (q.type === 'match') return {sol: null, pq: {t: 'match', p: q.prompt,
+    L: shuffle(q.pairs.map((p, i) => ({t: p[0], ar: !!p[2], i}))), R: shuffle(q.pairs.map((p, i) => ({t: p[1], ar: !!p[3], i})))}};
+  const pool = shuffle(q.seq.map((l, i) => ({a: l.ar, i})));
+  return {sol: q.seq.map(l => l.ar).join(' '), pq: {t: 'order', p: 'Remets ces lettres dans l’ordre de l’alphabet (la première à droite)', pool: pool.map(x => x.a), ids: pool.map(x => x.i), n: pool.length}};
+}
+// La réponse d'un joueur est-elle bonne ? (pour la diapo en cours)
+window.TVCheck = a => {
+  const sl = T.deck && T.deck[T.i]; if (!sl || !sl.pq) return false;
+  const p = sl.pq, s = sl.sol;
+  if (p.t === 'mcq') return a === s;
+  if (p.t === 'tap') return Array.isArray(a) && JSON.stringify(a.map(Number).sort((x, y) => x - y)) === JSON.stringify(s);
+  if (p.t === 'build') return a === s;
+  if (p.t === 'match') return !!a && a.d === p.L.length && a.e <= 1;
+  return Array.isArray(a) && a.length === p.n && a.every((k, j) => p.ids[k] === j);
+};
+function qSlide(q) { return Object.assign(qSlide0(q), qPlayers(q)); }
+function qSlide0(q) {
   if (q.type === 'mcq') {
     const s = q.audio ? [q.audio] : [];
-    return {rep: 1, s, as: q.say || q.audio, ch: q.opts.map(o => ({t: o.t, ar: !!o.ar})), good: q.opts.findIndex(o => o.ok), h: `<div>${esc(q.prompt)}</div>
+    return {rep: 1, s, as: q.say || q.audio, h: `<div>${esc(q.prompt)}</div>
       ${q.audio ? '<div class="lg">🔊</div>' : ''}${q.big ? `<div class="${q.qr ? 'qr' : 'ar'} lg">${esc(q.big)}</div>` : ''}${q.html ? `<div class="md">${q.html}</div>` : ''}
       ${grid(q.opts.map(o => `<div class="${o.ok ? 'ok' : ''} ${o.ar ? 'ar md' : ''} ${o.qr ? 'qr' : ''}">${esc(o.t)}</div>`))}
       ${q.why ? `<div class="ans sub">${esc(q.why)}</div>` : ''}`};
@@ -158,7 +187,7 @@ const quranSlides = s => s.v.map((v, i) => ({s: [v[3] ? 'q:' + v[3] : v[0]], h: 
 function vfSlides(n) {
   return pick(L, n).map(l => {
     const truth = Math.random() < .5, o = truth ? l : twinOf(l) || pick(L.filter(x => x !== l), 1)[0];
-    return {rep: 1, s: [], as: l.arName, ch: [{t: 'Vrai'}, {t: 'Faux'}], good: truth ? 0 : 1, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
+    return {rep: 1, s: [], as: l.arName, sol: truth ? 0 : 1, pq: {t: 'mcq', p: 'Cette lettre s’appelle « ' + o.fr + ' ». Vrai ou faux ?', au: false, big: l.ar, bc: 'ar', html: '', two: true, o: [{t: 'Vrai', c: ''}, {t: 'Faux', c: ''}]}, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
       <div class="ans md gold">${truth ? '✓ Vrai' : `✗ Faux : c’est ${esc(l.fr)}`}</div>`};
   });
 }
@@ -233,7 +262,9 @@ async function playList(list, tok) {
 function show(i) {
   halt(); T.i = i;
   const sl = T.deck[i];
-  $('#tvS').innerHTML = `<div class="pop">${sl.h}</div>`;
+  $('#tvS').innerHTML = T.remote
+    ? `<div class="pop"><div style="font-size:56px">📺</div><b>${sl.pq ? 'Question affichée sur la télé' : 'Diapo affichée sur la télé'}</b><div class="gold" id="tvCnt" style="font-size:1.3em;margin-top:14px"></div></div>`
+    : `<div class="pop">${sl.h}</div>`;
   $('#tvN').textContent = `${i + 1} / ${T.deck.length}`;
   buttons(); fit(); if (document.fonts) document.fonts.ready.then(fit);
   if (T.auto) autoStep(T.tok); else playList(sl.s, T.tok);
@@ -264,7 +295,7 @@ window.TVState = () => {
   }
   const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
   const st = {m: 'slide', title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
-  if (sl.ch) Object.assign(st, {qid: st.k, ch: sl.ch, good: sl.good});
+  if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (st.shown) st.sol = sl.sol; }
   return st;
 };
 
@@ -287,7 +318,7 @@ function open(remote) {
   stopAudio(); T.on = true; T.deck = null; T.auto = false;
   if (remote) { try { if (window.AN && AN.awake) AN.awake(true); } catch (e) {} if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => T.lock = l, () => {}); }
   else screen(true);
-  const el = document.createElement('div'); el.id = 'tv'; if (remote) el.className = 'rem'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'tv'; T.remote = !!remote; if (remote) el.className = 'rem'; document.body.appendChild(el);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-tv]'); if (!b || b.disabled) return;
     const a = b.dataset.tv;
