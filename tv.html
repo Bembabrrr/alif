@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alif · Télé</title>
+<style id="phoneCss"></style>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#082e25;color:#f4ecd8;font-family:system-ui,sans-serif}
+.x-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;padding:4vh 4vw;background:#082e25;color:#f4ecd8}
+.x-full[hidden],#x-sound[hidden],#x-mini[hidden],#x-board[hidden]{display:none}
+.x-full h1{margin:0;font-size:9vh;color:#e0b862;letter-spacing:.2em}
+.x-full p{margin:0;font-size:3.6vh}
+.x-qr{width:44vh;height:44vh;border-radius:2vh;image-rendering:pixelated}
+.x-code{font:700 8vh monospace;letter-spacing:.25em;color:#e0b862}
+#x-sound{position:fixed;z-index:60;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:2vh;font-size:3.5vh;font-weight:700;padding:1.5vh 3vw;border-radius:99px;border:0;background:#e0b862;color:#10261f}
+#x-mini{position:fixed;z-index:35;right:1.5vw;bottom:2vh;text-align:center;font-size:2vh;background:#fff;color:#10261f;padding:1vh;border-radius:1.5vh}
+#x-mini img{display:block;width:16vh;height:16vh;image-rendering:pixelated}
+#x-board{position:fixed;z-index:35;left:1.5vw;bottom:2vh;display:flex;flex-wrap:wrap;gap:1vh;max-width:70vw;font-size:2.6vh}
+#x-board span{background:rgba(0,0,0,.55);color:#f4ecd8;border:2px solid transparent;border-radius:99px;padding:.6vh 1.2vw}
+#x-board span.a{border-color:#e0b862}
+#x-board span.ok{background:#2fbf8f;color:#06261f}
+#tv{padding-bottom:12vh!important}
+#tv .menu button{min-height:12vh;font-size:3.5vh;padding:1.5vh 1vw}
+#tv .menu button i{font-size:5vh}
+#tv .menu{grid-template-columns:repeat(4,1fr)}
+</style>
+</head>
+<body>
+<div id="tv" hidden></div>
+<div class="x-full" id="x-wait">
+  <h1>ALIF</h1>
+  <p>Scanne ce QR code avec le téléphone qui a la leçon</p>
+  <img class="x-qr" id="x-qr" alt="QR code">
+  <div class="x-code" id="x-code">······</div>
+  <p id="x-st">Connexion…</p>
+</div>
+<div id="x-board" hidden></div>
+<div id="x-mini" hidden><img id="x-pqr" alt="QR joueurs">Joueurs : scannez</div>
+<button id="x-sound">🔊 Appuie sur OK pour le son</button>
+<script src="qr.js"></script>
+<script src="net.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const page = f => new URL(f, location.href).href.split('#')[0];
+let room = null, cur = null;
+
+/* ----- son ----- */
+const AU = new Audio();
+let snd = null;
+const loadSounds = () => snd || (snd = (async () => {
+  const j = await fetch('sons.json').then(r => r.json());
+  const parts = await Promise.all(Array.from({length: j._parts || 1}, (_, k) => fetch('sons-' + k + '.bin').then(r => r.arrayBuffer())));
+  const all = new Uint8Array(parts.reduce((s, p) => s + p.byteLength, 0)); let o = 0;
+  parts.forEach(p => { all.set(new Uint8Array(p), o); o += p.byteLength; });
+  return {j, buf: all.buffer, urls: {}};
+})().catch(() => { snd = null; return null; }));
+let playTok = 0;
+async function sound(m) {
+  const tok = ++playTok; AU.pause(); if (window.speechSynthesis) speechSynthesis.cancel();
+  if (m.stop) return;
+  const S = await loadSounds(); if (tok !== playTok) return;
+  if (S && S.j[m.k]) {
+    if (!S.urls[m.k]) { const [o, n] = S.j[m.k]; S.urls[m.k] = URL.createObjectURL(new Blob([S.buf.slice(o, o + n)], {type: 'audio/mpeg'})); }
+    AU.src = S.urls[m.k]; AU.playbackRate = m.r || 1;
+    AU.play().catch(() => { $('#x-sound').hidden = false; });
+  } else if (window.speechSynthesis && !String(m.k).startsWith('q:')) {
+    const u = new SpeechSynthesisUtterance(m.t); u.lang = 'ar-SA'; speechSynthesis.speak(u);
+  }
+}
+$('#x-sound').onclick = () => {
+  $('#x-sound').hidden = true;
+  AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; AU.play().catch(() => {});
+  const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).catch(() => {});
+};
+$('#x-sound').focus();
+
+/* ----- écran ----- */
+function fit() {
+  const st = $('#tv .stage, #tv .menu'); if (!st) return; const d = st.classList.contains('stage') ? st.firstElementChild : st;
+  st.style.fontSize = ''; let fs = parseFloat(getComputedStyle(st).fontSize);
+  while (st.classList.contains('stage') && (d.scrollHeight > st.clientHeight || d.scrollWidth > st.clientWidth) && fs > 10) { fs -= 1.5; st.style.fontSize = fs + 'px'; }
+}
+function board(list) {
+  const b = $('#x-board'); b.hidden = !list.length;
+  b.innerHTML = list.map(p => `<span class="${p.ok ? 'ok' : p.a ? 'a' : ''}">${esc(p.n)} · ${+p.s}</span>`).join('');
+}
+let lastKey = '';
+function show(st) {
+  cur = st;
+  const on = st && st.m !== 'end';
+  $('#x-wait').hidden = !!on; $('#tv').hidden = !on; $('#x-mini').hidden = !on;
+  if (!on) { board([]); lastKey = ''; return; }
+  board(st.board || []);
+  const tv = $('#tv');
+  if (st.m === 'menu') {
+    lastKey = '';
+    tv.innerHTML = `<div class="tvtop"><b>${esc(st.title)}</b><span>Choisis sur le téléphone</span></div>
+      <div class="menu">${st.items.map(([ic, t]) => `<button tabindex="-1"><i class="ar">${esc(ic)}</i>${esc(t)}</button>`).join('')}</div>`;
+    return;
+  }
+  if (st.k !== lastKey) {
+    lastKey = st.k;
+    tv.innerHTML = `<div class="tvtop"><b>${esc(st.title)}</b><span>${esc(st.n)}</span></div><div class="stage"><div class="pop">${ALNet.clean(st.h)}</div></div>`;
+  }
+  const d = $('#tv .stage>div'); d.classList.toggle('shown', !!st.shown);
+  fit(); if (document.fonts) document.fonts.ready.then(fit);
+}
+
+function onMsg(topic, m) {
+  if (topic === 'css') {
+    $('#phoneCss').textContent = String(m.css || '');
+    document.documentElement.dataset.theme = m.theme || '';
+    if (cur) fit();
+  } else if (topic === 's') sound(m);
+  else if (topic === 'h') show(m);
+}
+
+async function boot() {
+  let code = ''; try { code = localStorage.getItem('alif_room') || ''; } catch (e) {}
+  const brokers = ALNet.codeOk(code) ? [+code[5] - 1] : [];
+  ALNet.BROKERS.forEach((_, i) => { if (!brokers.includes(i)) brokers.push(i); });
+  for (const i of brokers) {
+    if (!ALNet.codeOk(code) || +code[5] - 1 !== i) code = ALNet.newCode(i);
+    room = await ALNet.join(code, ['h', 'css', 's'], onMsg, null, () => { $('#x-st').textContent = 'Connexion perdue, nouvel essai…'; });
+    if (room) break;
+  }
+  if (!room) { $('#x-st').textContent = 'Impossible de joindre internet. Nouvel essai…'; return setTimeout(boot, 5000); }
+  try { localStorage.setItem('alif_room', code); } catch (e) {}
+  $('#x-code').textContent = code;
+  $('#x-qr').src = qrUrl(page('lien.html') + '#' + code);
+  $('#x-pqr').src = qrUrl(page('play.html') + '#' + code);
+  $('#x-st').textContent = 'En attente du téléphone…';
+  const hello = () => room.send('c', {t: 'tv'});
+  hello(); setInterval(hello, 5000);
+  loadSounds();
+}
+addEventListener('resize', () => { if (cur) fit(); });
+boot();
+</script>
+</body>
+</html>
