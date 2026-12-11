@@ -44,6 +44,21 @@ css.textContent = `
 #tv .lesson .row{justify-content:center}
 #tv .turn{display:none;position:absolute;inset:0;z-index:2;background:var(--bg);align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:20px;font-size:22px;padding:30px}
 @media (orientation:portrait){#tv .turn{display:flex}}
+#tv.rem{padding:calc(var(--sat,0px) + 10px) 12px calc(var(--sab,0px) + 10px)}
+#tv.rem .turn{display:none}
+#tv.rem .tvtop{font-size:22px}
+#tv.rem .tvtop span{font-size:15px}
+#tv.rem .tvx{font-size:15px;padding:8px 14px}
+#tv.rem .menu{grid-template-columns:repeat(2,1fr);gap:10px;align-content:start}
+#tv.rem .menu button{font-size:16px;min-height:110px;padding:12px 6px;border-radius:18px}
+#tv.rem .menu button i{font-size:30px}
+#tv.rem .menu button small{font-size:12px}
+#tv.rem .stage{font-size:20px;overflow:auto}
+#tv.rem .bar2{flex-wrap:wrap;gap:8px}
+#tv.rem .bar2 button{font-size:17px;padding:14px 12px;min-width:64px}
+#tv.rem .bar2 button.go{flex:1 0 100%}
+#tvLink{text-align:center;font-size:13px;color:var(--mut);padding:0 0 8px}
+#tvLink.ok{color:var(--gold);font-weight:700}
 `;
 document.head.appendChild(css);
 
@@ -93,7 +108,7 @@ function lessonSlides(id) {
 function qSlide(q) {
   if (q.type === 'mcq') {
     const s = q.audio ? [q.audio] : [];
-    return {rep: 1, s, as: q.say || q.audio, h: `<div>${esc(q.prompt)}</div>
+    return {rep: 1, s, as: q.say || q.audio, ch: q.opts.map(o => ({t: o.t, ar: !!o.ar})), good: q.opts.findIndex(o => o.ok), h: `<div>${esc(q.prompt)}</div>
       ${q.audio ? '<div class="lg">🔊</div>' : ''}${q.big ? `<div class="${q.qr ? 'qr' : 'ar'} lg">${esc(q.big)}</div>` : ''}${q.html ? `<div class="md">${q.html}</div>` : ''}
       ${grid(q.opts.map(o => `<div class="${o.ok ? 'ok' : ''} ${o.ar ? 'ar md' : ''} ${o.qr ? 'qr' : ''}">${esc(o.t)}</div>`))}
       ${q.why ? `<div class="ans sub">${esc(q.why)}</div>` : ''}`};
@@ -143,7 +158,7 @@ const quranSlides = s => s.v.map((v, i) => ({s: [v[3] ? 'q:' + v[3] : v[0]], h: 
 function vfSlides(n) {
   return pick(L, n).map(l => {
     const truth = Math.random() < .5, o = truth ? l : twinOf(l) || pick(L.filter(x => x !== l), 1)[0];
-    return {rep: 1, s: [], as: l.arName, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
+    return {rep: 1, s: [], as: l.arName, ch: [{t: 'Vrai'}, {t: 'Faux'}], good: truth ? 0 : 1, h: `<div class="ar xl">${l.ar}</div><div>Cette lettre s’appelle <b>${esc(o.fr)}</b>. Vrai ou faux ?</div>
       <div class="ans md gold">${truth ? '✓ Vrai' : `✗ Faux : c’est ${esc(l.fr)}`}</div>`};
   });
 }
@@ -182,13 +197,14 @@ function showMenu() {
   halt(); T.deck = null;
   root().innerHTML = `<div class="tvtop"><b>${esc(m.title)}</b><button class="tvx" data-tv="back">${T.menus.length > 1 ? '‹ Retour' : '✕ Quitter'}</button></div>
     <div class="menu">${m.items.map(([ic, t, s], k) => `<button data-tv="item" data-k="${k}"><i class="ar">${esc(ic)}</i>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join('')}</div>${turnHint}`;
+  ALRemote.sync();
 }
 function openMenu(m) { T.menus.push(m); showMenu(); }
 
 /* ----- Lecteur ----- */
 function play(title, deck) {
   if (!deck.length) return;
-  T.deck = deck; T.i = 0; T.auto = false;
+  T.deck = deck; T.i = 0; T.auto = false; T.title = title; T.serial = Date.now().toString(36);
   root().innerHTML = `<div class="tvtop"><b>${esc(title)}</b><span id="tvN"></span><button class="tvx" data-tv="back">‹ Retour</button></div>
     <div class="stage" id="tvS"></div>
     <div class="bar2"><button data-tv="prev" id="tvP">◀</button><button data-tv="say" id="tvSay">🔊</button><button data-tv="auto" id="tvA">▶ Lecture auto</button><button class="go" data-tv="next" id="tvNx"></button></div>${turnHint}`;
@@ -208,6 +224,7 @@ function buttons() {
   $('#tvSay').disabled = !(sl.s.length || (shown && sl.as));
   $('#tvA').classList.toggle('on', T.auto);
   $('#tvA').textContent = T.auto ? '❚❚ Pause' : '▶ Lecture auto';
+  ALRemote.sync();
 }
 function halt() { T.tok++; stopAudio(); }
 async function playList(list, tok) {
@@ -230,7 +247,7 @@ function reveal() {
 async function autoStep(tok) {
   const sl = T.deck[T.i], t0 = Date.now();
   await playList(sl.s, tok); if (tok !== T.tok) return;
-  await sleep(sl.rep ? 6000 : Math.max(3000, (Date.now() - t0) * 1.2 + 1000)); if (tok !== T.tok) return;
+  await sleep(sl.rep ? (ALRemote.count ? 12000 : 6000) : Math.max(3000, (Date.now() - t0) * 1.2 + 1000)); if (tok !== T.tok) return;
   if (sl.rep && !$('#tvS>div').classList.contains('shown')) {
     $('#tvS>div').classList.add('shown'); fx('ok'); buttons();
     if (sl.as) await playList([sl.as], tok); if (tok !== T.tok) return;
@@ -238,6 +255,18 @@ async function autoStep(tok) {
   }
   if (T.i < T.deck.length - 1) show(T.i + 1); else { T.auto = false; buttons(); }
 }
+
+window.TVState = () => {
+  if (!T.on) return null;
+  if (!T.deck) {
+    const m = T.menus[T.menus.length - 1];
+    return {m: 'menu', title: m.title, items: m.items.map(([ic, t, s]) => [ic, t, s])};
+  }
+  const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
+  const st = {m: 'slide', title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
+  if (sl.ch) Object.assign(st, {qid: st.k, ch: sl.ch, good: sl.good});
+  return st;
+};
 
 /* ----- Entrée / sortie ----- */
 async function screen(on) {
@@ -247,15 +276,18 @@ async function screen(on) {
     else if (T.lock) { await T.lock.release(); T.lock = null; }
   } catch (e) {}
 }
-function exit() { halt(); T.on = false; T.auto = false; T.deck = null; T.menus = []; root().remove(); screen(false); render(); }
+function exit() { halt(); ALRemote.stop(); T.on = false; T.auto = false; T.deck = null; T.menus = []; root().remove(); screen(false); render(); }
 function back() {
   if (T.deck) { T.auto = false; showMenu(); }
   else if (T.menus.length > 1) { T.menus.pop(); showMenu(); }
   else exit();
 }
-window.startTV = () => {
-  stopAudio(); T.on = true; screen(true);
-  const el = document.createElement('div'); el.id = 'tv'; document.body.appendChild(el);
+function open(remote) {
+  if (T.on) { halt(); root().remove(); }
+  stopAudio(); T.on = true; T.deck = null; T.auto = false;
+  if (remote) { try { if (window.AN && AN.awake) AN.awake(true); } catch (e) {} if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => T.lock = l, () => {}); }
+  else screen(true);
+  const el = document.createElement('div'); el.id = 'tv'; if (remote) el.className = 'rem'; document.body.appendChild(el);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-tv]'); if (!b || b.disabled) return;
     const a = b.dataset.tv;
@@ -272,7 +304,25 @@ window.startTV = () => {
     }
   });
   T.menus = [rootMenu()]; showMenu();
+}
+async function pair(code) {
+  if (!await ALRemote.start(code)) return false;
+  $$('.modal').forEach(m => m.remove()); if (!$('#session').hidden) closeSession(); open(true); return true;
+}
+window.tvPair = pair;
+window.startTV = () => {
+  let last = ''; try { last = localStorage.getItem('alif_tvcode') || ''; } catch (e) {}
+  const m = modal(`<h2 style="margin:0 0 8px">📺 Mode TV</h2>
+    <div class="small">Sur la télé, ouvre le navigateur et tape :<br><b style="font-size:17px">bembabrrr.github.io/alif/tv.html</b><br>Puis scanne le QR code avec l’appareil photo, ou tape ici le code affiché.</div>
+    <input id="tvCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CODE" value="${esc(last)}" style="display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:30px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:10px;border-radius:14px;border:2px solid var(--gold);background:var(--card);color:inherit">
+    <button class="btn big" id="tvGo">Connecter la télé</button>
+    <button class="btn big sec" id="tvMir" style="margin-top:10px">📱 Sans QR : recopie d’écran</button>`);
+  $('#tvGo', m).onclick = () => pair($('#tvCode', m).value);
+  $('#tvMir', m).onclick = () => { m.remove(); open(false); };
 };
+// arrivée par le QR code de la télé : index.html#tv=CODE
+const fromLink = location.hash.match(/^#tv=([A-Z0-9]{6})$/i);
+if (fromLink) { history.replaceState(null, '', location.pathname); pair(fromLink[1]); }
 const phoneBack = window.handleBack;
 window.handleBack = () => T.on ? (back(), true) : phoneBack();
 addEventListener('resize', () => { if (T.on && T.deck) fit(); });
