@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alif · Connecter la télé</title>
+<style>
+body{margin:0;min-height:100vh;background:#082e25;color:#f4ecd8;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;box-sizing:border-box}
+h1{color:#e0b862;letter-spacing:.2em;margin:0}
+a{display:block;width:100%;max-width:340px;box-sizing:border-box;padding:16px;border-radius:16px;background:#e0b862;color:#10261f;font-weight:700;text-decoration:none;font-size:18px}
+a.sec{background:transparent;color:#f4ecd8;border:2px solid #e0b862}
+b{font:700 34px monospace;letter-spacing:.2em;color:#e0b862}
+</style>
+</head>
+<body>
+<h1>ALIF</h1>
+<p>Connecter la télé</p>
+<a id="app" hidden>Ouvrir dans l’appli Alif</a>
+<a id="web" class="sec">Piloter depuis ce navigateur</a>
+<p>Sur iPhone avec Alif sur l’écran d’accueil :<br>ouvre Alif, « Mode TV », et tape<br><b id="code"></b></p>
+<script>
+const code = location.hash.slice(1).replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase();
+document.getElementById('code').textContent = code;
+document.getElementById('web').href = 'index.html#tv=' + code;
+if (/Android/i.test(navigator.userAgent)) { const a = document.getElementById('app'); a.hidden = false; a.href = 'alif://tv/' + code; }
+</script>
+</body>
+</html>
