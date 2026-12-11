@@ -603,7 +603,7 @@ function letterSheet(l) {
   const ex = (D.FIND.find(f => f.l === l.id) || {w: ''}).w.split(' ').filter(w => w.includes(l.ar)).slice(0, 4);
   modal(`<div class="row"><div class="ar" style="font-size:90px;line-height:1.4;width:110px;text-align:center;color:var(--g)">${l.ar}</div><div style="flex:1"><h2 style="margin:0">${esc(l.fr)}</h2><div class="mut pr" onclick="this.classList.add('rev')">Son : ${esc(l.sound)}</div><div class="small">${l.sm === '☀' ? '☀️ Lettre solaire' : l.sm === '☾' ? '🌙 Lettre lunaire' : ''}${l.join ? '' : ' · <span class="dot"></span> ne s’attache pas à la suivante'}</div></div><button class="say" data-say="${esc(l.arName)}">🔊</button></div>
     <h3>Ses 4 formes</h3><table class="alpha"><tr>${POS.map(p => `<th>${p}</th>`).join('')}</tr><tr>${[0, 1, 2, 3].map(p => `<td class="ar">${form(l, p)}</td>`).join('')}</tr></table>
-    <h3>Avec les voyelles</h3>${exChips(['a', 'i', 'u'].map(v => [syl(l, v), sylTr(l, v)]).concat(['a', 'i', 'u'].map(v => [sylLong(l, v), sylTr(l, v, 1)])), 1)}
+    <h3>Avec les voyelles</h3>${exChips(['a', 'i', 'u'].map(v => [syl(l, v), sylTr(l, v)]).concat(['a', 'i', 'u'].map(v => [sylLong(l, v), sylTr(l, v, 1)])))}
     ${ex.length ? `<h3>Dans des mots</h3>${exChips(ex.map(w => [w, '']))}` : ''}
     <button class="btn big sec" style="margin-top:12px" onclick="this.closest('.modal').remove()">Fermer</button>`);
   say(l.arName);
