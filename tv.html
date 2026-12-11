@@ -132,7 +132,7 @@ async function boot() {
   try { localStorage.setItem('alif_room', code); } catch (e) {}
   $('#x-code').textContent = code;
   $('#x-qr').src = qrUrl(page('lien.html') + '#' + code);
-  $('#x-pqr').src = qrUrl(page('play.html') + '#' + code);
+  $('#x-pqr').src = qrUrl(page('jouer.html') + '#' + code);
   $('#x-st').textContent = 'En attente du téléphone…';
   const hello = () => room.send('c', {t: 'tv', c: cssGot ? 0 : 1});
   hello(); setInterval(hello, 5000);
