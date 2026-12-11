@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alif · Joueur</title>
+<style id="phoneCss"></style>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#082e25;color:#f4ecd8;font-family:system-ui,sans-serif}
+#pw{position:fixed;inset:0;overflow-y:auto;background:var(--bg,#082e25);background-image:var(--pat,none);color:var(--ink,#f4ecd8);padding:14px 16px 28px;box-sizing:border-box;text-align:center}
+#pw h1{color:var(--gold,#e0b862);letter-spacing:.2em;margin:4px 0 8px;font:700 26px Georgia,serif}
+#pw [hidden]{display:none!important}
+#pw input{font:700 22px system-ui,sans-serif;width:100%;max-width:360px;box-sizing:border-box;padding:14px;border-radius:16px;border:2px solid var(--gold,#e0b862);background:var(--card,#0c372d);color:inherit;text-align:center}
+#me{font-weight:700;color:var(--gold,#e0b862);margin-bottom:2px}
+#st{font-size:18px;font-weight:700;margin:4px 0 12px;min-height:24px}
+#st.ok{color:var(--ok,#2fbf8f)}#st.ko{color:var(--ko,#ff7a7a)}
+#q{text-align:left}
+#q .btn{margin-top:12px}
+#q .prompt{text-align:center}
+.opt.sel{border-color:var(--gold,#e0b862)}
+.lock{pointer-events:none}
+.sol{margin-top:14px;text-align:center;font-size:15px;color:var(--mut,#aab)}
+.sol .ar{font-size:34px;color:var(--gold,#e0b862);display:block}
+</style>
+</head>
+<body>
+<div id="pw">
+<h1>ALIF</h1>
+<form id="f"><input id="name" maxlength="14" placeholder="Ton prénom" autocomplete="off"><button class="btn big gold" style="margin-top:12px;max-width:360px">Jouer</button></form>
+<div id="me"></div>
+<div id="st">…</div>
+<div id="q"></div>
+</div>
+<script src="net.js"></script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const code = location.hash.slice(1).toUpperCase();
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
+const mid = store('alif_mid') || Math.random().toString(36).slice(2, 12);
+store('alif_mid', mid);
+let name = '', room = null, cur = null, key = '';
+const mine = {};   // réponse de ce joueur, par question
+$('#name').value = store('alif_name');
+let hasCss = false;
+const join = () => { if (room && name) room.send('c', {t: 'join', mid, name, c: hasCss ? 0 : 1}); };
+const clean = ALNet.clean;
+
+function submit(a) {
+  if (mine[cur.qid] !== undefined) return;
+  mine[cur.qid] = a; room.send('c', {t: 'ans', mid, q: cur.qid, k: a}); head(); lockAll();
+}
+const lockAll = () => $$('#q button').forEach(b => b.disabled = true);
+
+function head() {
+  const me = cur && cur.board && cur.board.find(p => p.id === mid), st = $('#st');
+  $('#me').textContent = name ? name + (me ? ' · ' + me.s + ' point' + (me.s > 1 ? 's' : '') : '') : '';
+  st.className = '';
+  if (!name) { st.textContent = ''; return; }
+  if (!cur) { st.textContent = 'En attente de la télé…'; return; }
+  if (cur.m === 'end') { st.textContent = 'La partie est terminée.'; return; }
+  if (!cur.pq) { st.textContent = cur.m === 'slide' ? 'Regarde la télé 📺' : 'Le maître choisit un exercice…'; return; }
+  const done = mine[cur.qid] !== undefined;
+  if (!cur.shown) st.textContent = done ? 'Réponse envoyée ✔ Attends les autres…' : 'À toi !';
+  else if (me && me.ok) { st.textContent = 'Bravo ! ✅'; st.className = 'ok'; }
+  else { st.textContent = done ? 'Raté ❌' : 'Trop tard !'; st.className = 'ko'; }
+}
+
+/* ----- les types d'exercices (même présentation que dans l'appli) ----- */
+const ex = {};
+ex.mcq = (b, p, a, sol, shown) => {
+  b.innerHTML = `<div class="prompt">${esc(p.p)}</div>
+    ${p.au ? '<div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute la télé</div></div>' : ''}
+    ${p.big ? `<div class="qbig ${p.bc}">${esc(p.big)}</div>` : ''}${p.html ? `<div style="text-align:center;margin:6px 0 14px">${clean(p.html)}</div>` : ''}
+    <div class="opts ${p.two ? 'two' : ''}">${p.o.map((o, i) => `<button class="opt ${o.c}" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`;
+  $$('.opt', b).forEach((x, i) => {
+    if (shown) x.classList.add(i === sol ? 'good' : a === i ? 'bad' : 'x'); else if (a === i) x.classList.add('sel');
+    x.disabled = shown || a !== undefined; x.onclick = () => { x.classList.add('sel'); submit(i); };
+  });
+};
+ex.tap = (b, p, a, sol, shown) => {
+  const sel = new Set(Array.isArray(a) ? a : []), locked = shown || a !== undefined;
+  b.innerHTML = `<div class="prompt">${clean(p.p)}</div><div style="text-align:center;margin:20px 0"><div class="word ar ${locked ? '' : 'tap'}" id="tw">${clean(p.html)}</div></div>
+    <button class="btn sec big" id="tNone">🚫 Il n’y en a pas dans ce mot</button><button class="btn big" id="tOk" disabled>Valider</button>`;
+  const spans = $$('#tw span[data-i]', b);
+  const paint = () => spans.forEach(s => { const i = +s.dataset.i; s.className = shown ? (sol.includes(i) ? (sel.has(i) ? 'good' : 'miss') : sel.has(i) ? 'miss' : '') : sel.has(i) ? 'sel' : ''; });
+  paint(); fitWord(b);
+  $('#tNone', b).disabled = $('#tOk', b).disabled = true;
+  if (locked) return;
+  $('#tNone', b).disabled = false;
+  spans.forEach(s => s.onclick = () => { const i = +s.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); paint(); $('#tOk', b).disabled = !sel.size; });
+  $('#tOk', b).onclick = () => submit([...sel]);
+  $('#tNone', b).onclick = () => submit([]);
+};
+// construire un mot / remettre des lettres dans l'ordre : on touche les tuiles
+function seq(b, p, a, sol, shown, items, pack) {
+  const locked = shown || a !== undefined, built = [];
+  b.innerHTML = `<div class="prompt">${esc(p.p)}</div>${p.w ? `<div class="qbig ar med">${esc(p.w)}</div>` : ''}
+    <div class="built ar split" id="bd"></div><div class="tiles">${items.map((c, k) => `<button class="lt ar" data-k="${k}">${esc(c)}</button>`).join('')}</div>
+    <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo" style="display:inline-flex">↩️ Effacer la dernière</button></div>
+    <button class="btn big" id="bOk" disabled>Valider</button>${shown ? `<div class="sol">La bonne réponse<span class="ar">${esc(sol)}</span></div>` : ''}`;
+  const draw = () => { $('#bd', b).innerHTML = built.map(k => `<span>${esc(items[k])}</span>`).join(''); $('#bOk', b).disabled = locked || built.length !== p.n; };
+  draw();
+  if (locked) { $$('.lt,#bUndo', b).forEach(x => x.disabled = true); return; }
+  $$('.lt', b).forEach(t => t.onclick = () => { if (built.length >= p.n) return; built.push(+t.dataset.k); t.classList.add('used'); draw(); });
+  $('#bUndo', b).onclick = () => { if (!built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
+  $('#bOk', b).onclick = () => submit(pack(built));
+}
+ex.build = (b, p, a, sol, shown) => seq(b, p, a, sol, shown, p.pool, built => built.map(k => p.pool[k]).join(''));
+ex.order = (b, p, a, sol, shown) => seq(b, p, a, sol, shown, p.pool, built => built);
+ex.match = (b, p, a, sol, shown) => {
+  const locked = shown || a !== undefined;
+  b.innerHTML = `<div class="prompt">${esc(p.p)}</div><div class="match"><div class="col">${p.L.map(x => `<button class="opt ${x.ar ? 'ar' : ''}" data-s="l" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div>
+    <div class="col">${p.R.map(x => `<button class="opt ${x.ar ? 'ar' : ''}" data-s="r" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  if (locked) { $$('.opt', b).forEach(x => x.disabled = true); return; }
+  let l = null, r = null, e = 0, d = 0;
+  $$('.opt', b).forEach(x => x.onclick = () => {
+    if (x.dataset.s === 'l') { if (l) l.classList.remove('sel'); l = x; } else { if (r) r.classList.remove('sel'); r = x; }
+    x.classList.add('sel');
+    if (!l || !r) return;
+    if (l.dataset.i === r.dataset.i) { [l, r].forEach(y => { y.classList.remove('sel'); y.classList.add('good', 'done'); }); d++; }
+    else { e++; const u = l, v = r; [u, v].forEach(y => y.classList.add('bad', 'shake')); setTimeout(() => [u, v].forEach(y => y.classList.remove('bad', 'shake', 'sel')), 450); }
+    l = r = null;
+    if (d === p.L.length) setTimeout(() => submit({e, d}), 400);
+  });
+};
+function fitWord(b) {
+  const w = $('.word', b); if (!w) return; const max = b.clientWidth - 8; let fs = parseFloat(getComputedStyle(w).fontSize);
+  while (w.offsetWidth > max && fs > 22) { fs -= 3; w.style.fontSize = fs + 'px'; }
+}
+
+function draw() {
+  head();
+  const b = $('#q');
+  if (!name || !cur || cur.m === 'end' || !cur.pq) { b.innerHTML = ''; key = ''; return; }
+  const k = cur.qid + ':' + !!cur.shown;
+  if (k === key) return;            // on ne refait pas l'écran tant que la question ne change pas (on garde ce qui est en cours)
+  key = k; b.innerHTML = ''; b.className = 'pop';
+  ex[cur.pq.t](b, cur.pq, mine[cur.qid], cur.sol, !!cur.shown);
+}
+
+$('#f').onsubmit = e => {
+  e.preventDefault();
+  name = $('#name').value.trim(); if (!name) return;
+  store('alif_name', name); $('#f').hidden = true; join(); draw();
+};
+
+(async () => {
+  if (!ALNet.codeOk(code)) { $('#st').textContent = 'Scanne le QR code affiché sur la télé.'; $('#f').hidden = true; return; }
+  room = await ALNet.join(code, ['h', 'css'], (t, m) => {
+    if (t === 'css') { hasCss = true; $('#phoneCss').textContent = String(m.css || ''); document.documentElement.dataset.theme = m.theme || ''; }
+    else { cur = m; draw(); }
+  }, join);
+  if (!room) { $('#st').textContent = 'Pas de connexion internet. Recharge la page.'; return; }
+  $('#st').textContent = ''; join(); setInterval(join, 8000); draw();
+})();
+</script>
+</body>
+</html>
