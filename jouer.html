@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#082e25;color:#f4ecd8;
 #pw h1{color:var(--gold,#e0b862);letter-spacing:.2em;margin:4px 0 8px;font:700 26px Georgia,serif}
 #pw [hidden]{display:none!important}
 #pw input{font:700 22px system-ui,sans-serif;width:100%;max-width:360px;box-sizing:border-box;padding:14px;border-radius:16px;border:2px solid var(--gold,#e0b862);background:var(--card,#0c372d);color:inherit;text-align:center}
+#ccode{text-transform:uppercase;letter-spacing:.2em}
 #me{font-weight:700;color:var(--gold,#e0b862);margin-bottom:2px}
 #st{font-size:18px;font-weight:700;margin:4px 0 12px;min-height:24px}
 #st.ok{color:var(--ok,#2fbf8f)}#st.ko{color:var(--ko,#ff7a7a)}
@@ -21,11 +22,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#082e25;color:#f4ecd8;
 .lock{pointer-events:none}
 .sol{margin-top:14px;text-align:center;font-size:15px;color:var(--mut,#aab)}
 .sol .ar{font-size:34px;color:var(--gold,#e0b862);display:block}
+#snd{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:5;border:2px solid var(--gold,#e0b862);background:var(--card,#0c372d);color:inherit;border-radius:99px;font-size:14px;padding:6px 12px}
+/* diapo du prof reçue en direct */
+#pw #tv{position:static;inset:auto;z-index:auto;display:block;padding:0;background:none;text-align:center}
+#pw #tv .stage{flex:none;overflow:visible;font-size:20px;display:block}
+.bq{background:var(--card,#0c372d);border:1px solid var(--line,#2a5a4c);border-radius:18px;padding:14px 12px 18px;margin:0 0 14px}
+.bq .bn{color:var(--gold,#e0b862);font-weight:700;font-size:14px;text-align:center;margin-bottom:6px}
+.rk{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--card,#0c372d);margin:6px 0;font-size:18px}
+.rk b{flex:1;text-align:left}.rk i{font-style:normal;color:var(--gold,#e0b862);font-weight:700}
+.rk.me{outline:2px solid var(--gold,#e0b862)}
 </style>
 </head>
 <body>
+<button id="snd" hidden>🔊 Son</button>
 <div id="pw">
 <h1>ALIF</h1>
+<form id="cf" hidden><input id="ccode" maxlength="6" placeholder="Code du cours" autocomplete="off" autocapitalize="characters"><button class="btn big gold" style="margin-top:12px;max-width:360px">Rejoindre</button></form>
 <form id="f"><input id="name" maxlength="14" placeholder="Ton prénom" autocomplete="off"><button class="btn big gold" style="margin-top:12px;max-width:360px">Jouer</button></form>
 <div id="me"></div>
 <div id="st">…</div>
@@ -41,27 +53,62 @@ const code = location.hash.slice(1).toUpperCase();
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
 const mid = store('alif_mid') || Math.random().toString(36).slice(2, 12);
 store('alif_mid', mid);
-let name = '', room = null, cur = null, key = '';
+let name = '', room = null, cur = null, key = '', kicked = false;
 const mine = {};   // réponse de ce joueur, par question
 $('#name').value = store('alif_name');
 let hasCss = false;
-const join = () => { if (room && name) room.send('c', {t: 'join', mid, name, c: hasCss ? 0 : 1}); };
+const join = () => { if (room && name && !kicked) room.send('c', {t: 'join', mid, name, c: hasCss ? 0 : 1}); };
 const clean = ALNet.clean;
 
-function submit(a) {
-  if (mine[cur.qid] !== undefined) return;
-  mine[cur.qid] = a; room.send('c', {t: 'ans', mid, q: cur.qid, k: a}); head(); lockAll();
+/* ----- son (en cours : le prof diffuse les sons de sa leçon) ----- */
+const AU = new Audio();
+let snd = null, soundOn = true, playTok = 0;
+const loadSounds = () => snd || (snd = (async () => {
+  const j = await fetch('sons.json').then(r => r.json());
+  const parts = await Promise.all(Array.from({length: j._parts || 1}, (_, k) => fetch('sons-' + k + '.bin').then(r => r.arrayBuffer())));
+  const all = new Uint8Array(parts.reduce((s, p) => s + p.byteLength, 0)); let o = 0;
+  parts.forEach(p => { all.set(new Uint8Array(p), o); o += p.byteLength; });
+  return {j, buf: all.buffer, urls: {}};
+})().catch(() => { snd = null; return null; }));
+async function sound(m) {
+  const tok = ++playTok; AU.pause(); if (window.speechSynthesis) speechSynthesis.cancel();
+  if (m.stop || !soundOn || !(cur && cur.cours)) return;
+  const S = await loadSounds(); if (tok !== playTok) return;
+  if (S && S.j[m.k]) {
+    if (!S.urls[m.k]) { const [o, n] = S.j[m.k]; S.urls[m.k] = URL.createObjectURL(new Blob([S.buf.slice(o, o + n)], {type: 'audio/mpeg'})); }
+    AU.src = S.urls[m.k]; AU.playbackRate = m.r || 1; AU.play().catch(() => {});
+  } else if (window.speechSynthesis && !String(m.k).startsWith('q:')) {
+    const u = new SpeechSynthesisUtterance(m.t); u.lang = 'ar-SA'; speechSynthesis.speak(u);
+  }
 }
-const lockAll = () => $$('#q button').forEach(b => b.disabled = true);
+$('#snd').onclick = () => { soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊 Son' : '🔇 Son coupé'; if (!soundOn) { playTok++; AU.pause(); } };
+
+/* ----- envoi d'une réponse : b = la boîte de la question ----- */
+function submit(b, a) {
+  const q = b.dataset.qid;
+  if (!q || mine[q] !== undefined) return;
+  mine[q] = a; room.send('c', {t: 'ans', mid, q, k: a}); head(); $$('button', b).forEach(x => x.disabled = true);
+}
+
+const nAns = () => cur && cur.qs ? cur.qs.filter(q => mine[q.id] !== undefined).length : 0;
+const rank = bd => [...bd].sort((a, b) => b.s - a.s).map((p, i) => `<div class="rk ${p.id === mid ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><b>${esc(p.n)}</b><i>${p.s} pt${p.s > 1 ? 's' : ''}</i></div>`).join('');
 
 function head() {
   const me = cur && cur.board && cur.board.find(p => p.id === mid), st = $('#st');
   $('#me').textContent = name ? name + (me ? ' · ' + me.s + ' point' + (me.s > 1 ? 's' : '') : '') : '';
   st.className = '';
+  $('#snd').hidden = !(name && cur && cur.cours && cur.m !== 'end');
   if (!name) { st.textContent = ''; return; }
-  if (!cur) { st.textContent = 'En attente de la télé…'; return; }
-  if (cur.m === 'end') { st.textContent = 'La partie est terminée.'; return; }
-  if (!cur.pq) { st.textContent = cur.m === 'slide' ? 'Regarde la télé 📺' : 'Le maître choisit un exercice…'; return; }
+  if (kicked) { st.textContent = 'Tu as été retiré du cours.'; return; }
+  if (!cur) { st.textContent = 'En attente du prof…'; return; }
+  const cours = !!cur.cours;
+  if (cur.m === 'end') { st.textContent = cours ? 'Le cours est terminé. Merci ! 🎓' : 'La partie est terminée.'; return; }
+  if (cur.m === 'batch') {
+    if (!cur.shown) { const n = nAns(), N = cur.qs.length; st.textContent = n === N ? 'Tout est envoyé ✔ Attends la correction…' : `Réponds à toutes les questions (${n} / ${N})`; }
+    else { const c = me && me.c || 0; st.textContent = `Résultat : ${c} / ${cur.qs.length} bonne${c > 1 ? 's' : ''} réponse${c > 1 ? 's' : ''}`; st.className = c === cur.qs.length ? 'ok' : ''; }
+    return;
+  }
+  if (!cur.pq) { st.textContent = cur.m === 'slide' ? (cours ? '' : 'Regarde la télé 📺') : cours ? 'Le prof choisit une activité…' : 'Le maître choisit un exercice…'; return; }
   const done = mine[cur.qid] !== undefined;
   if (!cur.shown) st.textContent = done ? 'Réponse envoyée ✔ Attends les autres…' : 'À toi !';
   else if (me && me.ok) { st.textContent = 'Bravo ! ✅'; st.className = 'ok'; }
@@ -72,12 +119,12 @@ function head() {
 const ex = {};
 ex.mcq = (b, p, a, sol, shown) => {
   b.innerHTML = `<div class="prompt">${esc(p.p)}</div>
-    ${p.au ? '<div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute la télé</div></div>' : ''}
+    ${p.au ? '<div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute ' + (cur && cur.cours ? 'le prof' : 'la télé') + '</div></div>' : ''}
     ${p.big ? `<div class="qbig ${p.bc}">${esc(p.big)}</div>` : ''}${p.html ? `<div style="text-align:center;margin:6px 0 14px">${clean(p.html)}</div>` : ''}
     <div class="opts ${p.two ? 'two' : ''}">${p.o.map((o, i) => `<button class="opt ${o.c}" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`;
   $$('.opt', b).forEach((x, i) => {
     if (shown) x.classList.add(i === sol ? 'good' : a === i ? 'bad' : 'x'); else if (a === i) x.classList.add('sel');
-    x.disabled = shown || a !== undefined; x.onclick = () => { x.classList.add('sel'); submit(i); };
+    x.disabled = shown || a !== undefined; x.onclick = () => { x.classList.add('sel'); submit(b, i); };
   });
 };
 ex.tap = (b, p, a, sol, shown) => {
@@ -91,8 +138,8 @@ ex.tap = (b, p, a, sol, shown) => {
   if (locked) return;
   $('#tNone', b).disabled = false;
   spans.forEach(s => s.onclick = () => { const i = +s.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); paint(); $('#tOk', b).disabled = !sel.size; });
-  $('#tOk', b).onclick = () => submit([...sel]);
-  $('#tNone', b).onclick = () => submit([]);
+  $('#tOk', b).onclick = () => submit(b, [...sel]);
+  $('#tNone', b).onclick = () => submit(b, []);
 };
 // construire un mot / remettre des lettres dans l'ordre : on touche les tuiles
 function seq(b, p, a, sol, shown, items, pack) {
@@ -106,7 +153,7 @@ function seq(b, p, a, sol, shown, items, pack) {
   if (locked) { $$('.lt,#bUndo', b).forEach(x => x.disabled = true); return; }
   $$('.lt', b).forEach(t => t.onclick = () => { if (built.length >= p.n) return; built.push(+t.dataset.k); t.classList.add('used'); draw(); });
   $('#bUndo', b).onclick = () => { if (!built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
-  $('#bOk', b).onclick = () => submit(pack(built));
+  $('#bOk', b).onclick = () => submit(b, pack(built));
 }
 ex.build = (b, p, a, sol, shown) => seq(b, p, a, sol, shown, p.pool, built => built.map(k => p.pool[k]).join(''));
 ex.order = (b, p, a, sol, shown) => seq(b, p, a, sol, shown, p.pool, built => built);
@@ -123,21 +170,45 @@ ex.match = (b, p, a, sol, shown) => {
     if (l.dataset.i === r.dataset.i) { [l, r].forEach(y => { y.classList.remove('sel'); y.classList.add('good', 'done'); }); d++; }
     else { e++; const u = l, v = r; [u, v].forEach(y => y.classList.add('bad', 'shake')); setTimeout(() => [u, v].forEach(y => y.classList.remove('bad', 'shake', 'sel')), 450); }
     l = r = null;
-    if (d === p.L.length) setTimeout(() => submit({e, d}), 400);
+    if (d === p.L.length) setTimeout(() => submit(b, {e, d}), 400);
   });
 };
 function fitWord(b) {
   const w = $('.word', b); if (!w) return; const max = b.clientWidth - 8; let fs = parseFloat(getComputedStyle(w).fontSize);
   while (w.offsetWidth > max && fs > 22) { fs -= 3; w.style.fontSize = fs + 'px'; }
 }
+// réduit la diapo du prof tant qu'elle dépasse en largeur
+function fitSlide() {
+  const s = $('#tv .stage'); if (!s) return; const d = s.firstElementChild;
+  s.style.fontSize = ''; let fs = parseFloat(getComputedStyle(s).fontSize);
+  while (d.scrollWidth > s.clientWidth + 2 && fs > 10) { fs -= 1.5; s.style.fontSize = fs + 'px'; }
+}
+
+// exercice « tout d'un coup » : toutes les questions à la suite
+function drawBatch(b) {
+  const shown = !!cur.shown;
+  b.className = '';
+  b.innerHTML = cur.qs.map((q, i) => `<div class="bq"><div class="bn">Question ${i + 1} / ${cur.qs.length}</div><div class="bb" data-qid="${esc(q.id)}"></div></div>`).join('');
+  $$('.bb', b).forEach((bb, i) => { const q = cur.qs[i]; ex[q.pq.t](bb, q.pq, mine[q.id], shown && cur.sols ? cur.sols[i] : undefined, shown); });
+}
 
 function draw() {
+  if (cur && cur.kick && cur.kick.includes(mid)) kicked = true;
   head();
   const b = $('#q');
-  if (!name || !cur || cur.m === 'end' || !cur.pq) { b.innerHTML = ''; key = ''; return; }
+  if (!name || kicked || !cur) { b.innerHTML = ''; key = ''; return; }
+  if (cur.m === 'end') { if (key !== 'end') { key = 'end'; b.className = ''; b.innerHTML = cur.cours ? '<h2 style="text-align:center;color:var(--gold,#e0b862)">🏆 Classement</h2>' + rank(cur.board || []) : ''; } return; }
+  if (cur.m === 'batch') { const k = cur.k + ':' + !!cur.shown; if (k !== key) { key = k; drawBatch(b); } return; }
+  if (cur.m === 'slide' && cur.cours && !cur.pq) {          // la diapo du prof, en direct
+    const k = 's:' + cur.k;
+    if (k !== key) { key = k; b.className = 'pop'; b.innerHTML = `<div id="tv" class="rem"><div class="stage"><div class="pop">${clean(cur.h)}</div></div></div>`; fitSlide(); if (document.fonts) document.fonts.ready.then(fitSlide); }
+    const d = $('#tv .stage>div'); if (d) d.classList.toggle('shown', !!cur.shown);
+    return;
+  }
+  if (!cur.pq) { b.innerHTML = ''; key = ''; return; }
   const k = cur.qid + ':' + !!cur.shown;
   if (k === key) return;            // on ne refait pas l'écran tant que la question ne change pas (on garde ce qui est en cours)
-  key = k; b.innerHTML = ''; b.className = 'pop';
+  key = k; b.innerHTML = ''; b.className = 'pop'; b.dataset.qid = cur.qid;
   ex[cur.pq.t](b, cur.pq, mine[cur.qid], cur.sol, !!cur.shown);
 }
 
@@ -145,12 +216,22 @@ $('#f').onsubmit = e => {
   e.preventDefault();
   name = $('#name').value.trim(); if (!name) return;
   store('alif_name', name); $('#f').hidden = true; join(); draw();
+  // un geste de l'élève débloque le son du cours
+  AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; AU.play().catch(() => {});
 };
 
 (async () => {
-  if (!ALNet.codeOk(code)) { $('#st').textContent = 'Scanne le QR code affiché sur la télé.'; $('#f').hidden = true; return; }
-  room = await ALNet.join(code, ['h', 'css'], (t, m) => {
+  if (!ALNet.codeOk(code)) {
+    $('#f').hidden = true; $('#cf').hidden = false; $('#st').textContent = 'Entre le code de ton prof, ou scanne son QR code.';
+    $('#cf').onsubmit = e => {
+      e.preventDefault(); const c = $('#ccode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (ALNet.codeOk(c)) { location.hash = c; location.reload(); } else $('#st').textContent = 'Code invalide : 5 lettres et 1 chiffre.';
+    };
+    return;
+  }
+  room = await ALNet.join(code, ['h', 'css', 's'], (t, m) => {
     if (t === 'css') { hasCss = true; $('#phoneCss').textContent = String(m.css || ''); document.documentElement.dataset.theme = m.theme || ''; }
+    else if (t === 's') sound(m);
     else { cur = m; draw(); }
   }, join);
   if (!room) { $('#st').textContent = 'Pas de connexion internet. Recharge la page.'; return; }
