@@ -124,8 +124,8 @@ function qPlayers(q) {
   return {sol: q.seq.map(l => l.ar).join(' '), pq: {t: 'order', p: 'Remets ces lettres dans l’ordre de l’alphabet (la première à droite)', pool: pool.map(x => x.a), ids: pool.map(x => x.i), n: pool.length}};
 }
 // La réponse d'un joueur est-elle bonne ? (pour la diapo en cours)
-window.TVCheck = a => {
-  const sl = T.deck && T.deck[T.i]; if (!sl || !sl.pq) return false;
+window.TVCheck = (a, qid) => {
+  const sl = T.deck && (qid ? T.deck.find(s => s.qid === qid) : T.deck[T.i]); if (!sl || !sl.pq) return false;
   const p = sl.pq, s = sl.sol;
   if (p.t === 'mcq') return a === s;
   if (p.t === 'tap') return Array.isArray(a) && JSON.stringify(a.map(Number).sort((x, y) => x - y)) === JSON.stringify(s);
@@ -249,7 +249,7 @@ const turnHint = '<div class="turn"><div style="font-size:60px">📱↻</div><di
 
 function showMenu() {
   const m = T.menus[T.menus.length - 1];
-  halt(); T.deck = null;
+  halt(); T.deck = null; T.batch = false;
   root().innerHTML = `<div class="tvtop"><b>${esc(m.title)}</b><button class="tvx" data-tv="back">${T.menus.length > 1 ? '‹ Retour' : '✕ Quitter'}</button></div>
     <div class="menu">${m.items.map(([ic, t, s], k) => `<button data-tv="item" data-k="${k}"><i class="ar">${esc(ic)}</i>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join('')}</div>${turnHint}`;
   ALRemote.sync();
@@ -257,9 +257,27 @@ function showMenu() {
 function openMenu(m) { T.menus.push(m); showMenu(); }
 
 /* ----- Lecteur ----- */
+// En cours, un exercice de plusieurs questions : une par une, ou tout d'un coup puis révélation de tout
 function play(title, deck) {
+  const nq = deck.filter(s => s.pq).length;
+  if (!(ALRemote.cours && nq >= 2)) return play0(title, deck, false);
+  const m = modal(`<h2 style="margin:0 0 4px">Comment faire cet exercice ?</h2><p class="small" style="margin:0 0 12px">${nq} questions</p>
+    <button class="btn big" id="mb1">1️⃣ Une par une</button><div class="small" style="margin:4px 0 14px">Tout le monde répond, tu corriges après chaque question.</div>
+    <button class="btn big sec" id="mbAll">📋 Tout d’un coup</button><div class="small" style="margin:4px 0 0">Chacun fait tout l’exercice à son rythme, puis tu révèles toutes les réponses d’un coup.</div>`);
+  $('#mb1', m).onclick = () => { m.remove(); play0(title, deck, false); };
+  $('#mbAll', m).onclick = () => { m.remove(); play0(title, deck, true); };
+}
+function play0(title, deck, batch) {
   if (!deck.length) return;
+  T.batch = !!batch; T.bShown = false;
+  if (batch) deck = deck.filter(s => s.pq);
   T.deck = deck; T.i = 0; T.auto = false; T.title = title; T.serial = Date.now().toString(36);
+  if (batch) {
+    deck.forEach((sl, j) => sl.qid = T.serial + '.' + j);
+    root().innerHTML = `<div class="tvtop"><b>${esc(title)}</b><span>${deck.length} questions</span><button class="tvx" data-tv="back">‹ Retour</button></div>
+      <div class="stage" id="tvS"><div class="pop" id="bBox"></div></div><div class="bar2"><button class="go" data-tv="breveal" id="tvNx"></button></div>`;
+    return batchView();
+  }
   root().innerHTML = `<div class="tvtop"><b>${esc(title)}</b><span id="tvN"></span><button class="tvx" data-tv="back">‹ Retour</button></div>
     <div class="stage" id="tvS"></div>
     <div class="bar2"><button data-tv="prev" id="tvP">◀</button><button data-tv="say" id="tvSay">🔊</button><button data-tv="auto" id="tvA">▶ Lecture auto</button><button class="go" data-tv="next" id="tvNx"></button></div>${turnHint}`;
@@ -313,11 +331,27 @@ async function autoStep(tok) {
   if (T.i < T.deck.length - 1) show(T.i + 1); else { T.auto = false; buttons(); }
 }
 
+function batchView() {
+  const box = $('#bBox'); if (!box) return;
+  if (!T.bShown) box.innerHTML = `<div style="font-size:56px">✍️</div><b>Les élèves font l’exercice</b><div class="gold" id="tvCnt" style="font-size:1.2em;margin-top:14px"></div><div class="small mut" style="margin-top:10px">Chacun va à son rythme.<br>Appuie sur « Tout révéler » pour corriger.</div>`;
+  else {
+    const r = ALRemote.results || {stats: [], n: 0, total: T.deck.length}, rk = ALRemote.list().slice(0, 6);
+    box.innerHTML = `<b>Résultats</b><div class="small" style="margin:10px auto;max-width:420px;text-align:left">${rk.map((p, i) => `<div>${i + 1}. ${esc(p.n)} · ${p.c || 0}/${r.total} bonnes · ${p.s} pts</div>`).join('') || 'Aucun élève'}</div>
+      <div class="small mut">Réussite par question :<br>${r.stats.map((x, j) => `Q${j + 1} ${r.n ? Math.round(x / r.n * 100) : 0} %`).join(' · ')}</div>`;
+  }
+  const b = $('#tvNx'); if (b) b.textContent = T.bShown ? 'Terminer l’exercice ✓' : 'Tout révéler ▶';
+  fit(); ALRemote.sync();
+}
 window.TVState = () => {
   if (!T.on) return null;
   if (!T.deck) {
     const m = T.menus[T.menus.length - 1];
     return {m: 'menu', title: m.title, items: m.items.map(([ic, t, s]) => [ic, t, s])};
+  }
+  if (T.batch) {
+    const st = {m: 'batch', title: T.title, k: T.serial + '.b', n: T.deck.length + ' questions', qs: T.deck.map(sl => ({id: sl.qid, pq: sl.pq})), shown: !!T.bShown};
+    if (T.bShown) st.sols = T.deck.map(sl => sl.sol);
+    return st;
   }
   const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
   const st = {m: 'slide', title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
@@ -337,20 +371,76 @@ function exit() { halt(); ALRemote.stop(); T.on = false; T.auto = false; T.deck 
 function back() {
   if (T.deck) { T.auto = false; showMenu(); }
   else if (T.menus.length > 1) { T.menus.pop(); showMenu(); }
+  else if (ALRemote.cours) endCours();
   else exit();
 }
-function open(remote) {
+/* ----- Cours : liste des élèves, QR, fin du cours ----- */
+const ansText = (pq, a) => {
+  if (!pq) return '';
+  if (pq.t === 'mcq') return pq.o[a] ? pq.o[a].t : '';
+  if (pq.t === 'build') return String(a);
+  if (pq.t === 'tap') return Array.isArray(a) ? (a.length ? a.length + ' lettre' + (a.length > 1 ? 's' : '') : 'aucune') : '';
+  if (pq.t === 'match') return a && a.e != null ? a.e + ' erreur' + (a.e > 1 ? 's' : '') : '';
+  return 'réponse envoyée';
+};
+function crsStatus(p, st) {
+  if (!st) return '';
+  if (st.m === 'batch') { const d = st.qs.filter(q => p.B && q.id in p.B).length; return st.shown ? (p.c || 0) + '/' + st.qs.length + ' bonnes' : d + '/' + st.qs.length + ' faites'; }
+  if (!st.qid || p.k !== st.qid) return '';
+  const sl = T.deck && T.deck[T.i], txt = ansText(sl && sl.pq, p.a);
+  return st.shown ? (p.r ? '✅ ' : '❌ ') + txt : '✔ ' + txt;
+}
+window.crsRefresh = () => {
+  const L = $('#crsL'); if (!L) return;
+  const st = window.TVState && TVState(), rk = ALRemote.list();
+  L.innerHTML = rk.length ? rk.map(p => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b style="flex:1">${esc(p.n)}</b><span class="mut small">${esc(crsStatus(p, st))}</span><b class="gold">${p.s}</b><button class="pill" data-kick="${esc(p.id)}" title="Retirer">✕</button></div>`).join('')
+    : '<p class="mut small" style="text-align:center">Personne n’a encore rejoint.</p>';
+};
+window.crsRoster = () => {
+  if ($('#crsR')) return;
+  const code = ALRemote.code; if (!code) return;
+  const m = modal(`<div id="crsR"><h2 style="margin:0 0 6px">🎓 Ton cours</h2>
+    <div class="small">Les élèves scannent ce QR code, ou ouvrent<br><b>bembabrrr.github.io/alif/jouer.html</b><br>et tapent le code.</div>
+    <img src="${qrUrl(ALNet.WEB + 'jouer.html#' + code)}" style="width:190px;height:190px;image-rendering:pixelated;border-radius:12px;display:block;margin:10px auto" alt="QR code">
+    <div style="font:700 32px monospace;letter-spacing:.2em;text-align:center;color:var(--gold)">${esc(code)}</div>
+    <h3 style="margin:14px 0 4px">Élèves</h3><div id="crsL"></div>
+    <button class="btn big sec" id="crsX" style="margin-top:12px">Fermer</button><button class="btn big" id="crsEnd" style="margin-top:10px">Terminer le cours</button></div>`);
+  crsRefresh();
+  m.addEventListener('click', e => { const k = e.target.closest('[data-kick]'); if (k) { ALRemote.kick(k.dataset.kick); crsRefresh(); } });
+  $('#crsX', m).onclick = () => m.remove();
+  $('#crsEnd', m).onclick = () => { m.remove(); endCours(); };
+};
+function rankHTML(rk) {
+  return rk.length ? rk.map((p, i) => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="width:26px">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><b style="flex:1">${esc(p.n)}</b><b class="gold">${p.s} pt${p.s > 1 ? 's' : ''}</b></div>`).join('') : '<p class="mut small">Aucun élève n’a rejoint.</p>';
+}
+function endCours() {
+  const m = modal(`<h2 style="margin:0 0 8px">🎓 Terminer le cours ?</h2>${rankHTML(ALRemote.list())}
+    <button class="btn big" id="cEnd" style="margin-top:14px">Terminer le cours</button><button class="btn big sec" id="cKeep" style="margin-top:10px">Continuer</button>`);
+  $('#cKeep', m).onclick = () => m.remove();
+  $('#cEnd', m).onclick = () => {
+    const rk = ALRemote.list(); m.remove(); exit();
+    const f = modal(`<h2 style="margin:0 0 8px">🏆 Classement final</h2>${rankHTML(rk)}<button class="btn big" id="cOk" style="margin-top:14px">Fermer</button>`);
+    $('#cOk', f).onclick = () => f.remove();
+  };
+}
+async function cours() {
+  if (!await ALRemote.create()) return false;
+  $$('.modal').forEach(x => x.remove()); if (!$('#session').hidden) closeSession();
+  open(false, true); crsRoster(); return true;
+}
+function open(remote, crs) {
   if (T.on) { halt(); root().remove(); }
-  stopAudio(); T.on = true; T.deck = null; T.auto = false;
-  if (remote) { try { if (window.AN && AN.awake) AN.awake(true); } catch (e) {} if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => T.lock = l, () => {}); }
+  stopAudio(); T.on = true; T.deck = null; T.auto = false; T.batch = false;
+  if (remote || crs) { try { if (window.AN && AN.awake) AN.awake(true); } catch (e) {} if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => T.lock = l, () => {}); }
   else screen(true);
-  const el = document.createElement('div'); el.id = 'tv'; T.remote = !!remote; if (remote) el.className = 'rem'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'tv'; T.remote = !!remote; if (remote || crs) el.className = 'rem' + (crs ? ' crs' : ''); document.body.appendChild(el);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-tv]'); if (!b || b.disabled) return;
     const a = b.dataset.tv;
     if (a === 'exit') exit();
     else if (a === 'back') back();
     else if (a === 'item') T.menus[T.menus.length - 1].items[+b.dataset.k][3]();
+    else if (a === 'breveal') { if (!T.bShown) { T.bShown = true; ALRemote.sync(); fx('ok'); batchView(); } else showMenu(); }
     else if (a === 'prev') show(T.i - 1);
     else if (a === 'say') { const sl = T.deck[T.i], shown = $('#tvS>div').classList.contains('shown'); T.auto = false; halt(); buttons(); playList(shown && sl.as ? [sl.as] : sl.s, T.tok); }
     else if (a === 'auto') { T.auto = !T.auto; halt(); buttons(); if (T.auto) autoStep(T.tok); }
@@ -369,11 +459,14 @@ async function pair(code) {
 window.tvPair = pair;
 window.startTV = () => {
   let last = ''; try { last = localStorage.getItem('alif_tvcode') || ''; } catch (e) {}
-  const m = modal(`<h2 style="margin:0 0 8px">📺 Mode TV</h2>
+  const m = modal(`<h2 style="margin:0 0 8px">📺 Mode TV · 🎓 Cours</h2>
+    <button class="btn big" id="tvCours">🎓 Créer un cours (je suis le prof)</button>
+    <div class="small" style="margin:4px 0 16px">Tu diffuses ton téléphone : les élèves rejoignent avec un QR code, suivent la leçon sur leur téléphone et font les exercices.</div>
     <div class="small">Sur la télé, ouvre le navigateur et tape :<br><b style="font-size:17px">bembabrrr.github.io/alif/tv.html</b><br>Puis scanne le QR code avec l’appareil photo, ou tape ici le code affiché.</div>
     <input id="tvCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CODE" value="${esc(last)}" style="display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:30px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:10px;border-radius:14px;border:2px solid var(--gold);background:var(--card);color:inherit">
     <button class="btn big" id="tvGo">Connecter la télé</button>
     <button class="btn big sec" id="tvMir" style="margin-top:10px">📱 Sans QR : recopie d’écran</button>`);
+  $('#tvCours', m).onclick = () => { m.remove(); cours(); };
   $('#tvGo', m).onclick = () => pair($('#tvCode', m).value);
   $('#tvMir', m).onclick = () => { m.remove(); open(false); };
 };
