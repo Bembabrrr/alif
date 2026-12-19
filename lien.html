@@ -22,7 +22,7 @@ b{font:700 34px monospace;letter-spacing:.2em;color:#e0b862}
 const code = location.hash.slice(1).replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase();
 document.getElementById('code').textContent = code;
 document.getElementById('web').href = 'index.html#tv=' + code;
-if (/Android/i.test(navigator.userAgent)) { const a = document.getElementById('app'); a.hidden = false; a.href = 'alif://tv/' + code; }
+if (/Android/i.test(navigator.userAgent)) { const a = document.getElementById('app'); a.hidden = false; a.href = 'alif://tv/' + code; location.href = a.href; }   // ouvre l'appli tout seul, le bouton reste en secours
 </script>
 </body>
 </html>
