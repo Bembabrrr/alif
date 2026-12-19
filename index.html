@@ -184,6 +184,7 @@ table.alpha tr:active{background:var(--gl)}
 .nonames .tn,.nonames .tvl small,.nonames .pr{display:none!important}
 #muteFab.off{background:var(--ko,#d9534f);border-color:var(--ko,#d9534f)}
 body.mfab #session .top{padding-right:120px}body.mfab #tv .tvtop{padding-right:110px}
+.cbar{display:inline-block;height:8px;border-radius:4px;background:var(--ko,#d9534f);vertical-align:middle}
 .lt.hasn{height:auto;min-height:66px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.lt small.tn{font:600 10px/1.15 system-ui,sans-serif;direction:ltr;color:var(--mut);margin-top:3px;max-width:60px}
 .bad-ans{color:var(--ko,#d9534f)}
 .built{min-height:96px;border-bottom:2px solid var(--line);margin:6px 0 14px;text-align:center;font-size:52px;line-height:1.8;direction:rtl}
@@ -661,6 +662,7 @@ R.home = () => {
     <div class="row"><span style="flex:1;font-size:13px;opacity:.9">${done} / ${LESSONS.length} leçons</span>${nl ? `<button class="btn gold" onclick="openLesson('${nl.id}')">Continuer ▶</button>` : `<button class="btn gold" onclick="startMix()">Révision ▶</button>`}</div>
   </div>
   <button class="btn big sec" onclick="startTV()" style="margin-bottom:10px">📺 Mode TV · 🎓 Cours</button>
+  <button class="btn big sec" onclick="go('confus')" style="margin-bottom:10px">🧭 Carte des confusions</button>
   <div class="grid2">
     <button class="tile" onclick="startMix()"><span class="ic" style="color:#e3b55a;font-size:22px">⇄</span><b>Révision express</b><span class="mut">10 questions de tout</span></button>
     <button class="tile" onclick="setTab('cours');go('alphabet')"><span class="ic" style="color:#e3b55a;font-size:24px;font-family:inherit">ب</span><b>L’alphabet</b><span class="mut">Les 28 lettres et leurs formes</span></button>
@@ -677,6 +679,56 @@ R.alphabet = () => `${backBtn('L’alphabet')}<p class="mut small">Touche une li
 window.openLesson = id => { if (tab !== 'cours') setTab('cours'); go('lesson', {id}); };
 R.lesson = ({id}) => { const le = LESSONS.find(x => x.id === id); return `${backBtn(esc(le.title))}<div class="lesson">${lessonHTML(id)}</div><button class="btn big" style="margin-top:16px" onclick="startLessonQuiz('${id}')">Faire le quiz ✏️</button>${S.les[id] ? `<p class="mut small" style="text-align:center">Meilleur résultat : <span class="stars">${starsHTML(S.les[id])}</span></p>` : ''}`; };
 
+/* ---------- Carte des confusions : quelle lettre tu prends pour quelle autre ---------- */
+function recConf(a, b) {
+  if (!a || !b || a === b) return;
+  const k = [a, b].sort().join('>'); S.conf = S.conf || {}; S.conf[k] = (S.conf[k] || 0) + 1;
+  clearTimeout(recConf.t); recConf.t = setTimeout(save, 1500);
+}
+// bonne réponse : les paires déjà confondues avec cette lettre s'effacent peu à peu
+function easeConf(a, b) {
+  const k = [a, b].sort().join('>'); if (!S.conf || !S.conf[k]) return;
+  S.conf[k] -= 0.5; if (S.conf[k] <= 0) delete S.conf[k]; clearTimeout(recConf.t); recConf.t = setTimeout(save, 1500);
+}
+function optLetter(o) { return LBYCH[o.t] || L.find(l => l.fr === o.t) || (o.ar && o.t.length <= 4 && LBYCH[o.t[0]]) || null; }
+function confNote(q, o) {
+  if (!q.letter) return;
+  if (o.ok) q.opts.forEach(x => { const l = !x.ok && optLetter(x); if (l) easeConf(q.letter, l.id); });
+  else { const l = optLetter(o); if (l) recConf(q.letter, l.id); }
+}
+function confList() {
+  return Object.entries(S.conf || {}).map(([k, n]) => { const [a, b] = k.split('>'); return {a: LID[a], b: LID[b], n}; }).filter(x => x.a && x.b && x.n > 0).sort((x, y) => y.n - x.n);
+}
+function confQs(pairs) {
+  const qs = [];
+  pairs.forEach(([a, b]) => [[a, b], [b, a]].forEach(([l, w]) => {
+    const g = (twinGroup(l) || []).map(i => LID[i]);
+    const mk = kind => {
+      const ds = [w].concat(pick(uniq(g.concat(L)).filter(x => x !== l && x !== w), 2));
+      const ph = S.set.hidepr ? '' : phShort(l);
+      if (kind === 0) return mcq({prompt: 'Quelle est cette lettre ?', big: l.ar, bigAr: 1, opts: optsFrom(l.fr, ds.map(x => x.fr)), say: l.arName, letter: l.id});
+      if (kind === 1) return mcq({prompt: 'Écoute : quelle lettre entends-tu ?', audio: l.arName, opts: optsFrom(l.ar, ds.map(x => x.ar), 1), letter: l.id, two: 1});
+      return mcq({prompt: `Où est la lettre « ${l.fr} » ?`, ph, opts: optsFrom(l.ar, ds.map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1});
+    };
+    qs.push(mk(0), mk(1), mk(2));
+  }));
+  return shuffle(qs).slice(0, 14);
+}
+window.confTrain = (ia, ib) => {
+  const pairs = ia ? [[LID[ia], LID[ib]]] : confList().slice(0, 5).map(x => [x.a, x.b]);
+  if (!pairs.length) return;
+  runSession({title: 'Mes confusions', qs: confQs(pairs), exId: 'confus', again: () => confTrain(ia, ib)});
+};
+window.confReset = () => { if (confirm('Effacer la carte des confusions ?')) { S.conf = {}; save(); render(); } };
+R.confus = () => {
+  const ps = confList();
+  if (!ps.length) return `${backBtn('Carte des confusions')}<div class="card" style="text-align:center"><div class="em" style="font-size:54px">🧭</div><p>Aucune confusion repérée pour l’instant.</p><p class="mut small">Fais quelques exercices : chaque fois que tu prends une lettre pour une autre, la paire apparaît ici. Elle s’efface quand tu la réussis.</p></div>`;
+  const max = ps[0].n;
+  return `${backBtn('Carte des confusions')}<p class="mut small">Les lettres que tu mélanges le plus. Touche une paire pour t’entraîner dessus.</p>
+    <button class="btn big" onclick="confTrain()">🎯 Mes ${Math.min(5, ps.length)} pires paires</button>
+    <div class="list" style="margin-top:12px">${ps.slice(0, 15).map(p => `<button class="it" onclick="confTrain('${p.a.id}','${p.b.id}')"><span class="ic ar" style="font-size:26px;white-space:nowrap">${p.a.ar} ${p.b.ar}</span><span class="tx"><b>${esc(p.a.fr)} ↔ ${esc(p.b.fr)}</b><span><i class="cbar" style="width:${Math.max(10, Math.round(p.n / max * 100))}px"></i> ${Math.ceil(p.n)} confusion${p.n > 1 ? 's' : ''}</span></span></button>`).join('')}</div>
+    <button class="btn sec" style="margin-top:12px;color:var(--ko)" onclick="confReset()">Effacer la carte</button>`;
+};
 /* ---------- Générateurs de questions ---------- */
 const mcq = (o) => Object.assign({type: 'mcq'}, o);
 function optsFrom(right, wrongs, ar) { return shuffle([{t: right, ok: 1, ar}].concat(uniq(wrongs).filter(w => w !== right).slice(0, 3).map(w => ({t: w, ar})))); }
@@ -988,6 +1040,7 @@ function rMcq(q, b, f) {
     $$('.opt', b).forEach((x, i) => { x.disabled = true; x.classList.remove('sel'); if (q.opts[i].ok) x.classList.add('good'); });
     if (!o.ok) { btn.classList.add('bad'); btn.classList.add('shake'); }
     const right = q.opts.find(x => x.ok);
+    confNote(q, o);
     answer(!!o.ok, 'La bonne réponse : ' + right.t, (o.ok ? '' : 'Ta réponse : ' + esc(o.t) + '. ') + (q.why || ''), q.say || (q.audio ? null : null));
   };
 }
@@ -1239,7 +1292,7 @@ after.paires = () => {
       if (sel === b) { b.classList.remove('sel'); sel = null; return; }
       const a = items[+sel.dataset.id];
       if (a.l === it.l) { const e = [sel, b]; good(e, it.l); setTimeout(() => e.forEach(x => x.classList.add('gone')), 350); if (found === total) finish(); }
-      else bad([sel, b], a.k === 0 ? a.l : it.l);
+      else { recConf(a.l.id, it.l.id); bad([sel, b], a.k === 0 ? a.l : it.l); }
       sel = null;
     });
     return;
@@ -1267,7 +1320,7 @@ after.paires = () => {
           if (n) { const oth = slots.r.map((x, k) => k).filter(k => k !== ri && slots.r[k]); if (oth.length && Math.random() < .75) { const k = oth[rnd(oth.length)]; [slots.r[ri], slots.r[k]] = [slots.r[k], slots.r[ri]]; } }
           draw();
         }, 380);
-      } else bad([sl, sr], a);
+      } else { recConf(a.id, slots.r[ri].id); bad([sl, sr], a); }
       sl = sr = null;
     });
   }
