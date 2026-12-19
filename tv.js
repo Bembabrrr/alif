@@ -487,7 +487,16 @@ window.startTV = () => {
     <div class="small">Sur la télé, ouvre le navigateur et tape :<br><b style="font-size:17px">bembabrrr.github.io/alif/tv.html</b><br>Puis scanne le QR code avec l’appareil photo, ou tape ici le code affiché.</div>
     <input id="tvCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CODE" value="${esc(last)}" style="display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:30px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:10px;border-radius:14px;border:2px solid var(--gold);background:var(--card);color:inherit">
     <button class="btn big" id="tvGo">Connecter la télé</button>
-    <button class="btn big sec" id="tvMir" style="margin-top:10px">📱 Sans QR : recopie d’écran</button>`);
+    <button class="btn big sec" id="tvMir" style="margin-top:10px">📱 Sans QR : recopie d’écran</button>
+    <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)"><b>🍎 Un joueur a un iPhone ?</b>
+    <div class="small" style="margin:4px 0 8px">Envoie-lui ce lien : il l’ouvre dans Safari, puis « Partager → Sur l’écran d’accueil ».</div>
+    <a href="https://bembabrrr.github.io/alif/" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700;word-break:break-all">https://bembabrrr.github.io/alif/</a>
+    <button class="btn big sec" id="tvIos" style="margin-top:10px">📤 Envoyer / copier le lien</button></div>`);
+  $('#tvIos', m).onclick = async () => {
+    const u = 'https://bembabrrr.github.io/alif/';
+    try { if (navigator.share) { await navigator.share({title: 'Alif', text: 'Alif pour iPhone', url: u}); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(u); toast('Lien copié !'); } catch (e) { toast(u); }
+  };
   $('#tvCours', m).onclick = () => { m.remove(); cours(); };
   $('#tvGo', m).onclick = () => pair($('#tvCode', m).value);
   $('#tvMir', m).onclick = () => { m.remove(); open(false); };
