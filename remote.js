@@ -70,7 +70,7 @@ const ALRemote = (() => {
       if (window.crsRefresh) crsRefresh();
       return;
     }
-    const ok = Date.now() - R.tvAt < 13000;
+    const ok = Date.now() - R.tvAt < 150000;
     e.className = ok ? 'ok' : '';
     e.textContent = (ok ? '📺 Télé connectée' : '⏳ En attente de la télé… (code ' + R.room.code + ')')
       + (n ? ` · ${n} joueur${n > 1 ? 's' : ''}` : '') + (st.pq && !st.shown && n ? ` · ${st.board.filter(p => p.a).length}/${n} ont répondu` : '');
@@ -83,8 +83,8 @@ const ALRemote = (() => {
   function onMsg(topic, m) {
     if (!m) return;
     // un autre prof actif dans ce salon (écran gardé par le relais) : il était là le premier
-    if (topic === 'h') { if (m.tid && m.tid !== R.id && m.ts && Date.now() - m.ts < 15000 && m.m !== 'end') R.other = m; return; }
-    if (m.t === 'tv') { if (m.c) style(); const was = Date.now() - R.tvAt < 13000; R.tvAt = Date.now(); if (!was) sync(); return; }
+    if (topic === 'h') { if (m.tid && m.tid !== R.id && m.ts && Date.now() - m.ts < 150000 && m.m !== 'end') R.other = m; return; }
+    if (m.t === 'tv') { if (m.c) style(); const was = Date.now() - R.tvAt < 150000; R.tvAt = Date.now(); if (!was) sync(); return; }
     const id = String(m.mid || '').slice(0, 12); if (!id || R.kick[id]) return;
     if (m.t === 'join') {
       if (m.c) style();
