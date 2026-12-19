@@ -105,7 +105,7 @@ function show(st) {
     lastKey = st.k;
     tv.innerHTML = `<div class="tvtop"><b>${esc(st.title)}</b><span>${esc(st.n)}</span></div><div class="stage"><div class="pop">${ALNet.clean(st.h)}</div></div>`;
   }
-  tv.classList.toggle('hideL', !!st.hl);
+  tv.classList.toggle('hideL', !!st.hl); document.documentElement.classList.toggle('nonames', !!st.nn);
   const d = $('#tv .stage>div'); d.classList.toggle('shown', !!st.shown);
   fit(); if (document.fonts) document.fonts.ready.then(fit);
 }
