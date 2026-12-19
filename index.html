@@ -180,6 +180,10 @@ table.alpha tr:active{background:var(--gl)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
 .lt{width:62px;height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:36px;line-height:1}
 .lt.used{opacity:.25;pointer-events:none}
+#muteFab{position:fixed;z-index:60;right:12px;top:calc(var(--sat,0px) + 10px);width:44px;height:44px;border-radius:50%;border:2px solid var(--gold,var(--g));background:var(--card);color:inherit;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25)}#muteFab.off{background:var(--ko,#d9534f);border-color:var(--ko,#d9534f)}
+body.mfab #session .top{padding-right:68px}body.mfab #tv .tvtop{padding-right:56px}
+.lt.hasn{height:auto;min-height:66px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.lt small.tn{font:600 10px/1.15 system-ui,sans-serif;direction:ltr;color:var(--mut);margin-top:3px;max-width:60px}
+.bad-ans{color:var(--ko,#d9534f)}
 .built{min-height:96px;border-bottom:2px solid var(--line);margin:6px 0 14px;text-align:center;font-size:52px;line-height:1.8;direction:rtl}
 .built.split span{display:inline-block;margin:0 6px;padding:0 6px;background:var(--goldl);border-radius:10px}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -268,6 +272,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
   </nav>
 </div>
 <div id="session" hidden></div>
+<button id="muteFab" hidden aria-label="Couper le son">🔊</button>
 <script src="data.js"></script>
 <script defer src="qr.js"></script><script defer src="net.js"></script><script defer src="remote.js"></script><script defer src="tv.js"></script>
 <script>
@@ -514,6 +519,7 @@ window.onTtsDone = id => { const f = ttsCb[id]; delete ttsCb[id]; f && f(); };
 function stopAudio() { playTok++; seq++; try { AU.pause(); } catch (e) {} if (IS_APK) AN.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); $$('.say.playing').forEach(b => b.classList.remove('playing')); }
 // Joue un texte arabe (ou une récitation 'q:001001'). Renvoie une promesse résolue à la fin.
 async function say(text, opts = {}) {
+  if (window.MUTE) return;
   const tok = ++playTok;
   try { AU.pause(); } catch (e) {}
   await loadSounds();
@@ -541,6 +547,19 @@ function speakTTS(text, tok) {
     u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
   });
 }
+// Bouton muet : le son de la voix peut donner la réponse d'un exercice
+window.MUTE = false;
+(() => {
+  const fab = document.getElementById('muteFab'), games = ['pluie', 'paires', 'vf', 'ecoute', 'formes'];
+  const paint = () => { fab.textContent = window.MUTE ? '🔇' : '🔊'; fab.classList.toggle('off', !!window.MUTE); };
+  fab.onclick = () => { window.MUTE = !window.MUTE; if (window.MUTE) stopAudio(); paint(); };
+  paint();
+  setInterval(() => {
+    const top = stack && stack[stack.length - 1], sess = !document.getElementById('session').hidden, tv = !!document.getElementById('tv');
+    const on = sess || tv || (top && games.includes(top.name));
+    fab.hidden = !on; document.body.classList.toggle('mfab', !!on);
+  }, 300);
+})();
 // petits bruitages
 let AC = null;
 function fx(kind) {
@@ -655,7 +674,13 @@ const mcq = (o) => Object.assign({type: 'mcq'}, o);
 function optsFrom(right, wrongs, ar) { return shuffle([{t: right, ok: 1, ar}].concat(uniq(wrongs).filter(w => w !== right).slice(0, 3).map(w => ({t: w, ar})))); }
 function qLetterName(l, pool) { return mcq({prompt: 'Quelle est cette lettre ?', big: l.ar, bigAr: 1, opts: optsFrom(l.fr, pick(pool.filter(x => x !== l), 3).map(x => x.fr)), say: l.arName, letter: l.id}); }
 function qLetterAudio(l, pool) { return mcq({prompt: 'Écoute : quelle lettre entends-tu ?', audio: l.arName, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), letter: l.id, two: 1}); }
-function qLetterFromName(l, pool) { return mcq({prompt: `Où est la lettre « ${l.fr} » ?`, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1}); }
+// Nom + phonétique d'une lettre, sans le signe lui-même (pour ne pas donner la réponse)
+const phShort = l => S.set.hidepr ? '' : PHON[l.id].split(' (')[0];
+const nameTxt = l => l.fr + (S.set.hidepr ? '' : ' (' + phShort(l) + ')');
+const LBYCH = {}; L.forEach(l => LBYCH[l.ar] = l);
+Object.assign(LBYCH, {'أ': LID.alif, 'إ': LID.alif, 'آ': LID.alif, 'ٱ': LID.alif, 'ى': LID.ya, 'ئ': LID.ya, 'ة': LID.ta, 'ؤ': LID.waw});
+const tileName = ch => { const l = LBYCH[ch]; return l ? `<small class="tn">${esc(l.fr)}<span class="pr"> · ${esc(PHON[l.id].split(' (')[0])}</span></small>` : ''; };
+function qLetterFromName(l, pool) { return mcq({prompt: `Où est la lettre « ${nameTxt(l)} » ?`, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1}); }
 function qForm(l, pool) { const p = 1 + rnd(3); const f = form(l, p); return mcq({prompt: `Cette forme (${POS[p].toLowerCase()}) appartient à quelle lettre ?`, big: f, bigAr: 1, opts: optsFrom(l.fr, pick(pool.filter(x => x !== l), 3).map(x => x.fr)), say: l.arName, letter: l.id}); }
 function qSyl(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const right = sylTr(l, v, long); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => sylTr(l, x, long)).concat([sylTr(l, v, !long)]); return mcq({prompt: 'Comment se lit cette syllabe ?', big: s, bigAr: 1, opts: optsFrom(right, wr), say: s, letter: l.id}); }
 function qSylAudio(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => long ? sylLong(l, x) : syl(l, x)); const o = pick(L.filter(x => x !== l && x.id !== 'alif'), 1)[0]; wr.push(long ? sylLong(o, v) : syl(o, v)); return mcq({prompt: 'Écoute : quelle syllabe entends-tu ?', audio: s, opts: optsFrom(s, wr, 1), letter: l.id, two: 1}); }
@@ -666,6 +691,8 @@ function qReadWord(w, pool) {
 }
 function qHearWord(w, pool) { return mcq({prompt: 'Écoute : quel mot entends-tu ?', audio: w, opts: optsFrom(w, pick(pool.filter(x => strip(x) !== strip(w)), 3), 1), two: 1}); }
 function qTap(word, tset, name) { return {type: 'tap', word, tset, name}; }
+// Consigne d'un jeu « trouve la lettre » : nom + phonétique, jamais le signe (sinon on le cherche à l'œil)
+const tapWho = (q, v) => { const ph = S.set.hidepr ? '' : ' <span class="pr">(' + esc(phShort(q.name)) + ')</span>'; return q.tset.length > 1 && q.name.id === 'ta' ? v + ' les <b>' + esc(q.name.fr) + '</b>' + ph + ', y compris le Tā’ marbouta' : v + ' le <b>' + esc(q.name.fr) + '</b>' + ph; };
 function qBuild(word, opts = {}) { return Object.assign({type: 'build', word}, opts); }
 function qMatch(pairs, prompt) { return {type: 'match', pairs, prompt}; }
 function qPosition(word) {
@@ -921,7 +948,7 @@ function endSession() {
   if (SES.onEnd) SES.onEnd(pct, st);
   save(); fx('end');
   $('#session').innerHTML = `<div class="body end pop"><div class="em">${st === 3 ? '🏆' : st === 2 ? '🎉' : st === 1 ? '👍' : '💪'}</div><h2>${st === 3 ? 'Sans faute !' : st >= 1 ? 'Bien joué !' : 'Continue, tu progresses !'}</h2>
-    <div class="stars">${starsHTML(st)}</div><p style="font-size:18px">${pct} % de bonnes réponses du premier coup</p><p class="pill" style="display:inline-flex">⭐ +${xp} XP</p></div>
+    <div class="stars">${starsHTML(st)}</div><p style="font-size:26px;font-weight:700;margin:6px 0">Score : ${SES.good} / ${SES.orig}</p><p style="font-size:16px" class="mut">${pct} % de bonnes réponses du premier coup · maximum possible : ${SES.orig}</p><p class="pill" style="display:inline-flex">⭐ +${xp} XP</p></div>
     <div class="foot"><div class="row"><button class="btn sec" style="flex:1" id="eAgain">Recommencer</button><button class="btn" style="flex:1" onclick="closeSession()">Terminer</button></div></div>`;
   const s = SES; $('#eAgain').onclick = () => { const id = s.exId; closeSession(); if (s.again) s.again(); else retryLast(s); };
 }
@@ -941,21 +968,26 @@ function rMcq(q, b, f) {
     ${q.audio ? `<div style="text-align:center;margin:12px 0 20px"><button class="say" id="qSay">🔊</button><div class="mut small" style="margin-top:6px">Touche pour réécouter</div></div>` : ''}
     ${q.big ? `<div class="qbig ${q.qr ? 'qr' : 'ar'} ${q.bigCls || ''}">${esc(q.big)}</div>` : ''}${q.html ? `<div style="text-align:center;margin:6px 0 14px">${q.html}</div>` : ''}
     <div class="opts ${q.two ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${o.ar ? 'ar' : ''} ${o.qr ? 'qr' : ''}" data-i="${i}" ${o.qr ? 'style="font-size:24px;line-height:1.9"' : ''}>${esc(o.t)}</button>`).join('')}</div>`;
-  f.innerHTML = `<div class="mut small" style="text-align:center">Touche la bonne réponse</div>`;
+  f.innerHTML = `<div class="mut small" style="text-align:center;margin-bottom:6px">Touche une réponse (tu peux en changer), puis valide</div><button class="btn big" id="mOk" disabled>Valider</button>`;
   if (q.audio) { const s = $('#qSay'); s.onclick = () => say(q.audio, {btn: s}); setTimeout(() => say(q.audio, {btn: s}), 250); }
+  let chosen = -1;
   $$('.opt', b).forEach(btn => btn.onclick = () => {
-    if (SES.answered) return; const o = q.opts[+btn.dataset.i];
-    $$('.opt', b).forEach((x, i) => { x.disabled = true; if (q.opts[i].ok) x.classList.add('good'); });
+    if (SES.answered) return; chosen = +btn.dataset.i;
+    $$('.opt', b).forEach(x => x.classList.toggle('sel', x === btn)); $('#mOk').disabled = false;
+  });
+  $('#mOk').onclick = () => {
+    if (SES.answered || chosen < 0) return; const o = q.opts[chosen], btn = $$('.opt', b)[chosen];
+    $$('.opt', b).forEach((x, i) => { x.disabled = true; x.classList.remove('sel'); if (q.opts[i].ok) x.classList.add('good'); });
     if (!o.ok) { btn.classList.add('bad'); btn.classList.add('shake'); }
     const right = q.opts.find(x => x.ok);
-    answer(!!o.ok, 'La bonne réponse : ' + right.t, q.why || '', q.say || (q.audio ? null : null));
-  });
+    answer(!!o.ok, 'La bonne réponse : ' + right.t, (o.ok ? '' : 'Ta réponse : ' + esc(o.t) + '. ') + (q.why || ''), q.say || (q.audio ? null : null));
+  };
 }
 // Touche la lettre dans le mot
 function rTap(q, b, f) {
   const U = units(q.word); const targets = new Set(U.map((u, i) => i).filter(i => q.tset.includes(U[i].b)));
   const sel = new Set();
-  b.innerHTML = `<div class="prompt">Touche ${q.tset.length > 1 && q.name.id === 'ta' ? 'les ت et ة' : 'le ' + esc(q.name.fr) + ' <span class="ar" style="font-size:26px">' + q.name.ar + '</span>'} dans ce mot</div>
+  b.innerHTML = `<div class="prompt">${tapWho(q, 'Touche')} dans ce mot</div>
     <div style="text-align:center;margin:20px 0"><div class="word ar tap" id="tw">${wordSpans(q.word)}</div></div>
     <button class="btn sec big" id="tNone">🚫 Il n’y en a pas dans ce mot</button>`;
   f.innerHTML = `<button class="btn big" id="tOk" disabled>Valider</button>`;
@@ -981,7 +1013,7 @@ function rBuild(q, b, f) {
   b.innerHTML = `<div class="prompt">${split ? 'Détache les lettres de ce mot, dans l’ordre (on commence à droite !)' : 'Construis le mot : <b>« ' + esc(q.meaning) + ' »</b>'}</div>
     ${split ? `<div class="qbig ar med">${esc(q.word)}</div>` : `<div style="text-align:center"><button class="say sm" data-say="${esc(q.word)}">🔊</button></div>`}
     <div class="built ar ${split ? 'split' : ''}" id="bd"></div>
-    <div class="tiles">${pool.map((p, k) => `<button class="lt ar" data-k="${k}">${p.c}</button>`).join('')}</div>
+    <div class="tiles">${pool.map((p, k) => `<button class="lt ar hasn" data-k="${k}">${p.c}${tileName(p.c)}</button>`).join('')}</div>
     <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo">↩️ Effacer la dernière</button></div>`;
   f.innerHTML = `<button class="btn big" id="bOk" disabled>Valider</button>`;
   const draw = () => { $('#bd').innerHTML = split ? built.map(k => `<span>${pool[k].c}</span>`).join('') : esc(built.map(k => pool[k].c).join('')); $('#bOk').disabled = built.length !== target.length; };
@@ -989,7 +1021,7 @@ function rBuild(q, b, f) {
   $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
   $('#bOk').onclick = () => {
     const got = built.map(k => pool[k].c).join(''); const ok = got === target.join('');
-    answer(ok, 'La bonne réponse :', `<span class="ar" style="font-size:30px">${split ? target.join(' - ') : esc(strip(q.word))}</span>`, q.word);
+    answer(ok, 'La bonne réponse :', `<span class="ar" style="font-size:30px">${split ? target.join(' - ') : esc(strip(q.word))}</span>${ok ? '' : `<br>Ta réponse : <span class="ar bad-ans" style="font-size:30px">${split ? got.split('').join(' - ') : esc(got)}</span>`}`, q.word);
   };
   if (!split) setTimeout(() => say(q.word), 300);
 }
@@ -1018,7 +1050,7 @@ function combineGame() {
     $('#session').innerHTML = `<div class="top"><button class="x" onclick="closeSession()">✕</button><b style="flex:1">Combine ${C.letters.join(' + ')}</b><span class="pill">${found.size} / ${C.words.length}</span></div>
     <div class="body"><p class="prompt">Forme ${C.words.length} mots différents avec ces 3 lettres (chaque lettre une fois).</p>
     <div class="built ar">${esc(cur.join(''))}</div>
-    <div class="tiles">${C.letters.map((c, k) => `<button class="lt ar ${cur.includes(c) ? 'used' : ''}" data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="tiles">${C.letters.map((c, k) => `<button class="lt ar hasn ${cur.includes(c) ? 'used' : ''}" data-c="${c}">${c}${tileName(c)}</button>`).join('')}</div>
     <div class="chips" style="margin-top:18px">${C.words.map(w => `<span class="chip ${found.has(w) ? 'on' : ''}"><span class="ar">${found.has(w) ? w : '؟'}</span></span>`).join('')}</div></div>
     <div class="foot"><div class="row"><button class="btn sec" style="flex:1" id="cClr">Effacer</button><button class="btn" style="flex:1" id="cEnd">${found.size === C.words.length ? 'Terminer 🎉' : 'Abandonner'}</button></div></div>`;
     $$('.lt').forEach(t => t.onclick = () => { cur.push(t.dataset.c); if (cur.length === 3) { const w = cur.join(''); if (C.words.includes(w) && !found.has(w)) { found.add(w); fx('ok'); say(w); addXP(2); } else if (found.has(w)) toast('Déjà trouvé !'); else fx('ko'); setTimeout(() => { cur = []; draw(); }, 500); } draw(); });
@@ -1150,6 +1182,7 @@ R.jeux = () => { const rec = (k, u = '') => S.games[k] ? `<span class="pill">�
   <button class="it" onclick="go('ecoute')"><span class="ic">👂</span><span class="tx"><b>Écoute et trouve</b><span>La voix dit une lettre ou une syllabe : vite, touche-la !</span></span>${rec('ec_l')}</button>
   <button class="it" onclick="go('formes')"><span class="ic">🧩</span><span class="tx"><b>Les 4 formes</b><span>Relie chaque forme à sa lettre ou à sa position</span></span>${rec('fo', ' s')}</button>
   <button class="it" onclick="buildGame()"><span class="ic">🔨</span><span class="tx"><b>Construis le mot</b><span>Assemble les lettres dans le bon ordre</span></span>${S.ex.build !== undefined ? `<span class="pill">${S.ex.build} %</span>` : ''}</button>
+  <button class="it" onclick="deconGame()"><span class="ic">✂️</span><span class="tx"><b>Déconstruis le mot</b><span>Détache les lettres d’un mot, dans l’ordre</span></span>${S.ex.decon !== undefined ? `<span class="pill">${S.ex.decon} %</span>` : ''}</button>
   <button class="it" onclick="combineGame()"><span class="ic">🔀</span><span class="tx"><b>Défi م ر س</b><span>6 mots avec 3 lettres</span></span></button></div>`; };
 // ----- Données utiles aux jeux -----
 const PHON = {alif:'a / â', ba:'b', ta:'t', tha:'th (think)', jim:'j', ha2:'ḥ (gorge)', kha:'kh', dal:'d', dhal:'dh (this)', ra:'r roulé', zay:'z', sin:'s', shin:'ch', sad:'ṣ (s lourd)', dad:'ḍ (d lourd)', tta:'ṭ (t lourd)', zza:'ẓ (dh lourd)', ayn:'‘ (gorge serrée)', ghayn:'gh (r français)', fa:'f', qaf:'q (k profond)', kaf:'k', lam:'l', mim:'m', nun:'n', ha:'h léger', waw:'w / oû', ya:'y / î'};
@@ -1345,13 +1378,13 @@ function qBefore(i) { const l = L[i], r = L[i - 1]; return mcq({prompt: `Quelle 
 function rOrder(q, b, f) {
   const pool = shuffle(q.seq.map((l, i) => ({l, i}))), built = [];
   b.innerHTML = `<div class="prompt">Remets ces lettres dans l’ordre de l’alphabet</div><p class="mut small" style="margin-top:-6px">La première se place à droite, comme en arabe.</p>
-    <div class="built ar split" id="bd"></div><div class="tiles">${pool.map((p, k) => `<button class="lt ar" data-k="${k}">${p.l.ar}</button>`).join('')}</div>
+    <div class="built ar split" id="bd"></div><div class="tiles">${pool.map((p, k) => `<button class="lt ar hasn" data-k="${k}">${p.l.ar}${tileName(p.l.ar)}</button>`).join('')}</div>
     <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo">↩️ Effacer la dernière</button></div>`;
   f.innerHTML = `<button class="btn big" id="bOk" disabled>Valider</button>`;
   const draw = () => { $('#bd').innerHTML = built.map(k => `<span>${pool[k].l.ar}</span>`).join(''); $('#bOk').disabled = built.length !== pool.length; };
   $$('.lt', b).forEach(t => t.onclick = () => { if (SES.answered) return; const k = +t.dataset.k; built.push(k); t.classList.add('used'); say(pool[k].l.arName); draw(); });
   $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
-  $('#bOk').onclick = () => answer(built.every((k, j) => pool[k].i === j), 'Le bon ordre :', `<span class="ar" style="font-size:30px">${q.seq.map(l => l.ar).join(' ')}</span>`, null);
+  $('#bOk').onclick = () => { const okO = built.every((k, j) => pool[k].i === j); answer(okO, 'Le bon ordre :', `<span class="ar" style="font-size:30px">${q.seq.map(l => l.ar).join(' ')}</span>${okO ? '' : `<br>Ta réponse : <span class="ar bad-ans" style="font-size:30px">${built.map(k => pool[k].l.ar).join(' ')}</span>`}`, null); }
 }
 window.ordreGame = () => {
   const qs = [];
@@ -1428,6 +1461,7 @@ after.formes = () => {
   };
 };
 // Construis le mot
+window.deconGame = () => { const ws = pick(D.WORDS, 8); runSession({title: 'Déconstruis le mot', qs: ws.map(([w, m]) => qBuild(w, {meaning: m, mode: 'split'})), exId: 'decon', again: deconGame}); };
 window.buildGame = () => { const ws = pick(D.WORDS, 8); runSession({title: 'Construis le mot', qs: ws.map(([w, m]) => qBuild(w, {meaning: m})), exId: 'build', again: buildGame}); };
 
 /* ---------- Coran ---------- */
@@ -1482,6 +1516,9 @@ R.me = () => {
   <button class="btn big" id="meExp">📋 Copier mon code de sauvegarde</button>
   <textarea id="meCode" placeholder="Colle ici un code de sauvegarde pour le récupérer" style="margin-top:10px"></textarea>
   <button class="btn big sec" id="meImp" style="margin-top:8px">📥 Récupérer avec ce code</button></div>
+  <h3>🍎 Version iPhone</h3><div class="card"><p class="small" style="margin-top:0">Un nouveau joueur a un iPhone ? Envoie-lui ce lien : il l’ouvre dans Safari, puis « Partager → Sur l’écran d’accueil ».</p>
+  <p style="margin:6px 0 12px;word-break:break-all"><a href="https://bembabrrr.github.io/alif/" target="_blank" rel="noopener" style="color:var(--g2,var(--g));font-weight:700">https://bembabrrr.github.io/alif/</a></p>
+  <button class="btn big sec" id="meIos">📤 Envoyer / copier le lien</button></div>
   <h3>⚙️ Réglages</h3><div class="card">
   <div style="padding:4px 0 10px"><div style="margin-bottom:6px">Thème</div><div class="thgrid" id="meTheme">${THEMES.map(([k, t, c1, c2]) => `<button data-k="${k}" class="${S.set.theme === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${t}</button>`).join('')}</div></div>
   <div class="sw"><span>Afficher la lecture (translittération)</span><button class="tg ${S.set.tr ? 'on' : ''}" data-set="tr"></button></div>
@@ -1496,6 +1533,11 @@ const THEMES = [['nuitverte', 'Nuit verte', '#06261f', '#d9b25a'], ['nuit', 'Nui
 function applyTheme() { const q = new URLSearchParams(location.search).get('theme'); const th = THEMES.find(x => x[0] === (q || S.set.theme)) || THEMES[0]; document.documentElement.dataset.theme = th[0]; try { EdgeBr.bars(false, th[0] === 'manuscrit'); } catch (e) {} $('meta[name=theme-color]').content = th[2]; }
 const exportCode = () => 'ALIF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 after.me = () => {
+  $('#meIos').onclick = async () => {
+    const u = 'https://bembabrrr.github.io/alif/';
+    try { if (navigator.share) { await navigator.share({title: 'Alif', text: 'Alif pour iPhone', url: u}); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(u); toast('Lien copié !'); } catch (e) { toast(u); }
+  };
   $('#meExp').onclick = async () => {
     const c = exportCode(); const ta = $('#meCode'); ta.value = c;
     let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
