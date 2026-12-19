@@ -1056,6 +1056,7 @@ function rTap(q, b, f) {
     const ok = none ? targets.size === 0 : (sel.size === targets.size && [...sel].every(i => targets.has(i)));
     $$('#tw span[data-i]').forEach(s => { const i = +s.dataset.i; s.classList.remove('sel'); if (targets.has(i)) s.classList.add(sel.has(i) ? 'good' : 'miss'); else if (sel.has(i)) s.classList.add('miss'); });
     $('#tw').classList.remove('tap'); $('#tNone').disabled = true;
+    if (!none) sel.forEach(i => { if (!targets.has(i)) { const l = LBYCH[U[i].b]; if (l) recConf(q.name.id, l.id); } });   // carte des confusions
     const n = targets.size;
     answer(ok, n ? `Il y en avait ${n} (en vert / en pointillé).` : 'Ce mot n’en contient pas !', n === 0 && ok ? 'Bien vu, piège évité.' : '', q.word);
     letterScore(q.name.id, ok ? 1 : -1);
@@ -1082,6 +1083,7 @@ function rBuild(q, b, f) {
   $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
   $('#bOk').onclick = () => {
     const got = built.map(k => pool[k].c).join(''); const ok = got === target.join('');
+    if (!ok) [...got].forEach((c, i) => { const a = LBYCH[target[i]], b = LBYCH[c]; if (a && b && c !== target[i]) recConf(a.id, b.id); });
     answer(ok, 'La bonne réponse :', `<span class="ar" style="font-size:30px">${split ? target.join(' - ') : esc(strip(q.word))}</span>${ok ? '' : `<br>Ta réponse : <span class="ar bad-ans" style="font-size:30px">${split ? got.split('').join(' - ') : esc(got)}</span>`}`, q.word);
   };
   if (!split) setTimeout(() => say(q.word), 300);
@@ -1096,7 +1098,7 @@ function rMatch(q, b, f) {
   const tryPair = () => {
     if (!selL || !selR) return;
     if (selL.dataset.i === selR.dataset.i) { [selL, selR].forEach(x => { x.classList.remove('sel'); x.classList.add('good', 'done'); }); fx('flip'); const w = q.pairs[+selL.dataset.i]; say(w[2] ? w[1] : w[0]); done++; }
-    else { errors++; const a = selL, c = selR; [a, c].forEach(x => x.classList.add('bad', 'shake')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'shake', 'sel')), 450); }
+    else { errors++; { const pa = q.pairs[+selL.dataset.i], pb = q.pairs[+selR.dataset.i], la = pa && LBYCH[pa[0]], lb = pb && LBYCH[pb[0]]; if (la && lb) recConf(la.id, lb.id); } const a = selL, c = selR; [a, c].forEach(x => x.classList.add('bad', 'shake')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'shake', 'sel')), 450); }
     selL = selR = null;
     if (done === q.pairs.length) setTimeout(() => answer(errors <= 1, `${errors} erreurs`, errors <= 1 ? '' : 'Réessaie un peu plus tard.'), 400);
   };
@@ -1359,7 +1361,7 @@ after.pluie = () => {
     const hit = it => {
       if (over || lock) return;
       if (it.l === target) { lock = true; score += 1 + Math.floor(wave / 5); upd(); fx('ok'); letterScore(target.id, 1); it.el.classList.add('ok'); setTimeout(spawn, 380); }
-      else { it.el.classList.add('ko'); items = items.filter(x => x !== it); setTimeout(() => it.el.remove(), 300); lose(); }
+      else { recConf(target.id, it.l.id); it.el.classList.add('ko'); items = items.filter(x => x !== it); setTimeout(() => it.el.remove(), 300); lose(); }
     };
     const end = () => {
       over = true; cancelAnimationFrame(raf); const best = S.games.pl || 0; if (score > best) S.games.pl = score; addXP(Math.min(30, score)); save(); fx('end');
@@ -1410,8 +1412,8 @@ after.vf = () => {
       const l = pick(LP(), 1)[0], truth = Math.random() < .5;
       const o = truth ? l : (Math.random() < .6 && twinOf(l)) || pick(L.filter(x => x !== l), 1)[0];
       const kind = rnd(3);
-      if (kind === 2 && l.join && o.join) { const p = 1 + rnd(3); return {l, truth, big: form(o, p), claim: `C’est <span class="ar" style="font-size:26px">${l.ar}</span> en forme « ${POS[p].toLowerCase()} »`, fix: `C’était ${o.fr}`}; }
-      return {l, truth, big: l.ar, claim: kind === 1 ? `Se prononce « ${esc(PHON[o.id])} »` : `S’appelle <b>${esc(o.fr)}</b>`, fix: `${l.fr} : « ${PHON[l.id]} »`};
+      if (kind === 2 && l.join && o.join) { const p = 1 + rnd(3); return {l, o, truth, big: form(o, p), claim: `C’est <span class="ar" style="font-size:26px">${l.ar}</span> en forme « ${POS[p].toLowerCase()} »`, fix: `C’était ${o.fr}`}; }
+      return {l, o, truth, big: l.ar, claim: kind === 1 ? `Se prononce « ${esc(PHON[o.id])} »` : `S’appelle <b>${esc(o.fr)}</b>`, fix: `${l.fr} : « ${PHON[l.id]} »`};
     };
     const show = () => {
       if (over) return; cur = gen(); busy = false;
@@ -1421,7 +1423,7 @@ after.vf = () => {
       $$('.vfb', box).forEach(b => b.onclick = () => {
         if (busy) return; busy = true; const ok = !!+b.dataset.v === cur.truth;
         if (ok) { combo++; score += 1 + Math.floor(combo / 4); b.classList.add('good'); fx('ok'); letterScore(cur.l.id, 1); setTimeout(show, 300); }
-        else { combo = 0; b.classList.add('bad', 'shake'); fx('ko'); letterScore(cur.l.id, -1); $('#vfFix').textContent = cur.truth ? 'C’était vrai !' : cur.fix; setTimeout(show, 1200); }
+        else { combo = 0; b.classList.add('bad', 'shake'); fx('ko'); letterScore(cur.l.id, -1); if (!cur.truth && cur.o) recConf(cur.l.id, cur.o.id); $('#vfFix').textContent = cur.truth ? 'C’était vrai !' : cur.fix; setTimeout(show, 1200); }
       });
     };
     const iv = setInterval(() => {
@@ -1445,7 +1447,7 @@ function rOrder(q, b, f) {
   const draw = () => { $('#bd').innerHTML = built.map(k => `<span>${pool[k].l.ar}</span>`).join(''); $('#bOk').disabled = built.length !== pool.length; };
   $$('.lt', b).forEach(t => t.onclick = () => { if (SES.answered) return; const k = +t.dataset.k; built.push(k); t.classList.add('used'); say(pool[k].l.arName); draw(); });
   $('#bUndo').onclick = () => { if (SES.answered || !built.length) return; const k = built.pop(); $(`.lt[data-k="${k}"]`, b).classList.remove('used'); draw(); };
-  $('#bOk').onclick = () => { const okO = built.every((k, j) => pool[k].i === j); answer(okO, 'Le bon ordre :', `<span class="ar" style="font-size:30px">${q.seq.map(l => l.ar).join(' ')}</span>${okO ? '' : `<br>Ta réponse : <span class="ar bad-ans" style="font-size:30px">${built.map(k => pool[k].l.ar).join(' ')}</span>`}`, null); }
+  $('#bOk').onclick = () => { const okO = built.every((k, j) => pool[k].i === j); built.forEach((k, j) => { if (pool[k].i !== j) recConf(q.seq[j].id, pool[k].l.id); }); answer(okO, 'Le bon ordre :', `<span class="ar" style="font-size:30px">${q.seq.map(l => l.ar).join(' ')}</span>${okO ? '' : `<br>Ta réponse : <span class="ar bad-ans" style="font-size:30px">${built.map(k => pool[k].l.ar).join(' ')}</span>`}`, null); }
 }
 window.ordreGame = () => {
   const qs = [];
@@ -1478,7 +1480,7 @@ after.ecoute = () => {
       $$('.opt', box).forEach(b => b.onclick = () => {
         if (busy) return; busy = true; const o = cur.opts[+b.dataset.i];
         if (o === cur.ok) { combo++; score += 1 + Math.floor(combo / 3); b.classList.add('good'); fx('ok'); if (cur.letter) letterScore(cur.letter, 1); setTimeout(show, 350); }
-        else { combo = 0; b.classList.add('bad'); $$('.opt', box).forEach((x, i) => { if (cur.opts[i] === cur.ok) x.classList.add('good'); }); fx('ko'); if (cur.letter) letterScore(cur.letter, -1); setTimeout(show, 1100); }
+        else { combo = 0; b.classList.add('bad'); $$('.opt', box).forEach((x, i) => { if (cur.opts[i] === cur.ok) x.classList.add('good'); }); fx('ko'); if (cur.letter) { letterScore(cur.letter, -1); const lo = optLetter({t: o, ar: 1}); if (lo) recConf(cur.letter, lo.id); } setTimeout(show, 1100); }
       });
     };
     const iv = setInterval(() => {
@@ -1513,7 +1515,7 @@ after.formes = () => {
         x.classList.add('sel');
         if (sl && sr) {
           if (sl.dataset.i === sr.dataset.i) { [sl, sr].forEach(y => { y.classList.remove('sel'); y.classList.add('good', 'done'); }); fx('flip'); say(pairs[+sl.dataset.i][2].arName); done++; if (done === 4) setTimeout(next, 500); }
-          else { errors++; fx('ko'); const a = sl, b = sr; [a, b].forEach(y => y.classList.add('bad', 'shake')); setTimeout(() => [a, b].forEach(y => y.classList.remove('bad', 'shake', 'sel')), 400); }
+          else { errors++; fx('ko'); recConf(pairs[+sl.dataset.i][2].id, pairs[+sr.dataset.i][2].id); const a = sl, b = sr; [a, b].forEach(y => y.classList.add('bad', 'shake')); setTimeout(() => [a, b].forEach(y => y.classList.remove('bad', 'shake', 'sel')), 400); }
           sl = sr = null;
         }
       });
