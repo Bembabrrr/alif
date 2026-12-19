@@ -19,6 +19,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#082e25;color:#f4ecd8;
 #q .btn{margin-top:12px}
 #q .prompt{text-align:center}
 .opt.sel{border-color:var(--gold,#e0b862)}
+.rsky{position:relative;height:300px;overflow:hidden;border-radius:18px;background:var(--card,#0c372d);border:1px solid var(--line,#2a5a4c);margin:10px 0 14px}
+.rdrop{position:absolute;top:0;width:60px;height:64px;margin-left:-30px;font-size:38px;line-height:1;border-radius:14px;border:2px solid var(--line,#2a5a4c);background:var(--bg,#082e25);color:inherit;animation:rfall 7s cubic-bezier(.3,0,.6,1) both}
+@keyframes rfall{from{transform:translateY(-80px)}to{transform:translateY(228px)}}
+.rdrop.sel{border-color:var(--gold,#e0b862);background:var(--gl,#1b4a3d)}.rdrop.good{border-color:var(--ok,#2fbf8f);background:var(--okl,#14503f)}.rdrop.bad{border-color:var(--ko,#ff7a7a)}.rdrop.x{opacity:.45}
 .lock{pointer-events:none}
 .sol{margin-top:14px;text-align:center;font-size:15px;color:var(--mut,#aab)}
 .sol .ar{font-size:34px;color:var(--gold,#e0b862);display:block}
@@ -91,11 +95,11 @@ function submit(b, a) {
 }
 
 const nAns = () => cur && cur.qs ? cur.qs.filter(q => mine[q.id] !== undefined).length : 0;
-const rank = bd => [...bd].sort((a, b) => b.s - a.s).map((p, i) => `<div class="rk ${p.id === mid ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><b>${esc(p.n)}</b><i>${p.s} pt${p.s > 1 ? 's' : ''}</i></div>`).join('');
+const rank = bd => [...bd].sort((a, b) => b.s - a.s).map((p, i) => `<div class="rk ${p.id === mid ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><b>${esc(p.n)}</b><i>${p.s}${p.m ? ' / ' + p.m : ''} pt${p.s > 1 ? 's' : ''}</i></div>`).join('');
 
 function head() {
   const me = cur && cur.board && cur.board.find(p => p.id === mid), st = $('#st');
-  $('#me').textContent = name ? name + (me ? ' · ' + me.s + ' point' + (me.s > 1 ? 's' : '') : '') : '';
+  $('#me').textContent = name ? name + (me ? ' · ' + me.s + (me.m ? ' / ' + me.m : '') + ' point' + (me.s > 1 ? 's' : '') : '') : '';
   st.className = '';
   $('#snd').hidden = !(name && cur && cur.cours && cur.m !== 'end');
   if (!name) { st.textContent = ''; return; }
@@ -121,11 +125,26 @@ ex.mcq = (b, p, a, sol, shown) => {
   b.innerHTML = `<div class="prompt">${esc(p.p)}</div>
     ${p.au ? '<div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute ' + (cur && cur.cours ? 'le prof' : 'la télé') + '</div></div>' : ''}
     ${p.big ? `<div class="qbig ${p.bc}">${esc(p.big)}</div>` : ''}${p.html ? `<div style="text-align:center;margin:6px 0 14px">${clean(p.html)}</div>` : ''}
-    <div class="opts ${p.two ? 'two' : ''}">${p.o.map((o, i) => `<button class="opt ${o.c}" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`;
+    <div class="opts ${p.two ? 'two' : ''}">${p.o.map((o, i) => `<button class="opt ${o.c}" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>
+    ${shown || a !== undefined ? '' : '<button class="btn big" id="mOk" disabled>Valider</button>'}`;
+  let pk = -1;
   $$('.opt', b).forEach((x, i) => {
     if (shown) x.classList.add(i === sol ? 'good' : a === i ? 'bad' : 'x'); else if (a === i) x.classList.add('sel');
-    x.disabled = shown || a !== undefined; x.onclick = () => { x.classList.add('sel'); submit(b, i); };
+    x.disabled = shown || a !== undefined; x.onclick = () => { pk = i; $$('.opt', b).forEach((y, j) => y.classList.toggle('sel', j === i)); $('#mOk', b).disabled = false; };
   });
+  if ($('#mOk', b)) $('#mOk', b).onclick = () => { if (pk >= 0) submit(b, pk); };
+};
+// pluie de lettres : les lettres tombent, on touche la bonne (on peut changer), puis on valide
+ex.rain = (b, p, a, sol, shown) => {
+  const locked = shown || a !== undefined; let pk = -1;
+  b.innerHTML = `<div class="prompt">${esc(p.p)}</div><div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute ${cur && cur.cours ? 'le prof' : 'la télé'}</div></div>
+    <div class="rsky">${p.o.map((o, i) => `<button class="rdrop ar" data-i="${i}" style="left:${(i + .5) / p.o.length * 100}%;animation-delay:${(i * .6).toFixed(1)}s">${esc(o.t)}</button>`).join('')}</div>
+    ${locked ? '' : '<button class="btn big" id="rOk" disabled>Valider</button>'}`;
+  $$('.rdrop', b).forEach((x, i) => {
+    if (shown) x.classList.add(i === sol ? 'good' : a === i ? 'bad' : 'x'); else if (a === i) x.classList.add('sel');
+    x.disabled = locked; x.onclick = () => { pk = i; $$('.rdrop', b).forEach((y, j) => y.classList.toggle('sel', j === i)); $('#rOk', b).disabled = false; };
+  });
+  if ($('#rOk', b)) $('#rOk', b).onclick = () => { if (pk >= 0) submit(b, pk); };
 };
 ex.tap = (b, p, a, sol, shown) => {
   const sel = new Set(Array.isArray(a) ? a : []), locked = shown || a !== undefined;
@@ -144,10 +163,11 @@ ex.tap = (b, p, a, sol, shown) => {
 // construire un mot / remettre des lettres dans l'ordre : on touche les tuiles
 function seq(b, p, a, sol, shown, items, pack) {
   const locked = shown || a !== undefined, built = [];
+  const mine = a === undefined ? '' : Array.isArray(a) ? a.map(k => items[k]).join(' ') : String(a);
   b.innerHTML = `<div class="prompt">${esc(p.p)}</div>${p.w ? `<div class="qbig ar med">${esc(p.w)}</div>` : ''}
-    <div class="built ar split" id="bd"></div><div class="tiles">${items.map((c, k) => `<button class="lt ar" data-k="${k}">${esc(c)}</button>`).join('')}</div>
+    <div class="built ar split" id="bd"></div><div class="tiles">${items.map((c, k) => `<button class="lt ar ${p.nm ? 'hasn' : ''}" data-k="${k}">${esc(c)}${p.nm && p.nm[c] ? `<small class="tn">${esc(p.nm[c])}</small>` : ''}</button>`).join('')}</div>
     <div style="text-align:center;margin-top:14px"><button class="pill" id="bUndo" style="display:inline-flex">↩️ Effacer la dernière</button></div>
-    <button class="btn big" id="bOk" disabled>Valider</button>${shown ? `<div class="sol">La bonne réponse<span class="ar">${esc(sol)}</span></div>` : ''}`;
+    <button class="btn big" id="bOk" disabled>Valider</button>${shown ? `<div class="sol">La bonne réponse<span class="ar">${esc(sol)}</span>${mine && mine !== sol ? `Ta réponse<span class="ar" style="color:var(--ko,#ff7a7a)">${esc(mine)}</span>` : ''}</div>` : ''}`;
   const draw = () => { $('#bd', b).innerHTML = built.map(k => `<span>${esc(items[k])}</span>`).join(''); $('#bOk', b).disabled = locked || built.length !== p.n; };
   draw();
   if (locked) { $$('.lt,#bUndo', b).forEach(x => x.disabled = true); return; }
@@ -220,6 +240,8 @@ $('#f').onsubmit = e => {
   AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; AU.play().catch(() => {});
 };
 
+addEventListener('hashchange', () => location.reload());
+if (window.AN) $('#pw').insertAdjacentHTML('beforeend', '<p style="margin-top:24px"><a href="index.html" style="color:var(--gold,#e0b862)">← Retour à Alif</a></p>');
 (async () => {
   if (!ALNet.codeOk(code)) {
     $('#f').hidden = true; $('#cf').hidden = false; $('#st').textContent = 'Entre le code de ton prof, ou scanne son QR code.';
