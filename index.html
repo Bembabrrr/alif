@@ -1524,9 +1524,6 @@ R.me = () => {
   <button class="btn big" id="meExp">📋 Copier mon code de sauvegarde</button>
   <textarea id="meCode" placeholder="Colle ici un code de sauvegarde pour le récupérer" style="margin-top:10px"></textarea>
   <button class="btn big sec" id="meImp" style="margin-top:8px">📥 Récupérer avec ce code</button></div>
-  <h3>🍎 Version iPhone</h3><div class="card"><p class="small" style="margin-top:0">Un nouveau joueur a un iPhone ? Envoie-lui ce lien : il l’ouvre dans Safari, puis « Partager → Sur l’écran d’accueil ».</p>
-  <p style="margin:6px 0 12px;word-break:break-all"><a href="https://bembabrrr.github.io/alif/" target="_blank" rel="noopener" style="color:var(--g2,var(--g));font-weight:700">https://bembabrrr.github.io/alif/</a></p>
-  <button class="btn big sec" id="meIos">📤 Envoyer / copier le lien</button></div>
   <h3>⚙️ Réglages</h3><div class="card">
   <div style="padding:4px 0 10px"><div style="margin-bottom:6px">Thème</div><div class="thgrid" id="meTheme">${THEMES.map(([k, t, c1, c2]) => `<button data-k="${k}" class="${S.set.theme === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${t}</button>`).join('')}</div></div>
   <div class="sw"><span>Afficher la lecture (translittération)</span><button class="tg ${S.set.tr ? 'on' : ''}" data-set="tr"></button></div>
@@ -1541,11 +1538,6 @@ const THEMES = [['nuitverte', 'Nuit verte', '#06261f', '#d9b25a'], ['nuit', 'Nui
 function applyTheme() { const q = new URLSearchParams(location.search).get('theme'); const th = THEMES.find(x => x[0] === (q || S.set.theme)) || THEMES[0]; document.documentElement.dataset.theme = th[0]; try { EdgeBr.bars(false, th[0] === 'manuscrit'); } catch (e) {} $('meta[name=theme-color]').content = th[2]; }
 const exportCode = () => 'ALIF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 after.me = () => {
-  $('#meIos').onclick = async () => {
-    const u = 'https://bembabrrr.github.io/alif/';
-    try { if (navigator.share) { await navigator.share({title: 'Alif', text: 'Alif pour iPhone', url: u}); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(u); toast('Lien copié !'); } catch (e) { toast(u); }
-  };
   $('#meExp').onclick = async () => {
     const c = exportCode(); const ta = $('#meCode'); ta.value = c;
     let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
