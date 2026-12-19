@@ -38,7 +38,7 @@ const ALNet = (() => {
       if (m.closed) return; let ws; clearTimeout(m.rt);
       try { ws = new WebSocket(url, ['mqtt']); } catch (e) { m.rt = setTimeout(open, 3000); return; }
       m.ws = ws; ws.binaryType = 'arraybuffer'; m.buf = new Uint8Array(0);
-      ws.onopen = () => send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, 2, 0, 60]), str(cid))));
+      ws.onopen = () => send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, 2, 1, 44]), str(cid))));
       ws.onmessage = e => { m.seen = Date.now(); m.buf = cat(m.buf, new Uint8Array(e.data)); parse(); };
       m.seen = Date.now();
       ws.onclose = ws.onerror = () => { if (m.ws !== ws) return; m.ws = null; const was = m.up; m.up = false; clearInterval(m.ping); try { ws.close(); } catch (e) {} if (was && onDown) onDown(); if (!m.closed) { clearTimeout(m.rt); m.rt = setTimeout(open, m.fails++ < 4 ? 500 : 2500); } };
