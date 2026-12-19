@@ -5,10 +5,10 @@
    Mode cours (R.cours) : le salon est créé par le prof, les élèves voient la diapo sur leur téléphone.
    Exercice « tout d'un coup » : TVState() renvoie m:'batch' (toutes les questions) et on corrige à la révélation. */
 const ALRemote = (() => {
-  const R = {on: false, room: null, tvAt: 0, players: {}, done: {}, timer: null, last: '', cours: false, id: '', hb: 0, kick: {}, other: null, res: null};
+  const R = {on: false, room: null, tvAt: 0, players: {}, done: {}, timer: null, last: '', cours: false, id: '', hb: 0, kick: {}, other: null, res: null, max: 0};
 
   const board = st => Object.values(R.players).map(p => {
-    const e = {id: p.id, n: p.n, s: p.s, a: 0, ok: 0, b: 0};
+    const e = {id: p.id, n: p.n, s: p.s, m: R.max, a: 0, ok: 0};
     if (st && st.m === 'batch') {
       e.d = st.qs.filter(q => p.B && q.id in p.B).length;
       e.a = e.d === st.qs.length ? 1 : 0;
@@ -16,7 +16,6 @@ const ALRemote = (() => {
     } else if (st) {
       e.a = p.k === st.qid ? 1 : 0;
       e.ok = st.shown && p.k === st.qid && p.r ? 1 : 0;
-      e.b = st.shown && p.k === st.qid && p.b ? 1 : 0;
     }
     return e;
   }).sort((a, b) => b.s - a.s);
@@ -27,6 +26,7 @@ const ALRemote = (() => {
       p.c = 0;
       st.qs.forEach((q, j) => { if (p.B && q.id in p.B && TVCheck(p.B[q.id], q.id)) { p.c++; p.s++; stats[j]++; } });
     });
+    R.max += st.qs.length;
     R.res = {stats, n: Object.keys(R.players).length, total: st.qs.length};
   }
 
@@ -41,8 +41,7 @@ const ALRemote = (() => {
     if (st.qid && st.shown && !R.done[st.qid]) {
       R.done[st.qid] = 1;
       Object.values(R.players).forEach(p => { p.b = 0; if (p.k === st.qid) { p.r = !!TVCheck(p.a); if (p.r) p.s++; } });
-      // jeux de vitesse : le plus rapide parmi les bonnes réponses gagne 1 point de plus
-      if (st.fast) { const ok = Object.values(R.players).filter(p => p.k === st.qid && p.r).sort((x, y) => x.t - y.t); if (ok.length) { ok[0].s++; ok[0].b = 1; } }
+      R.max++;   // une question de plus à gagner
     }
     if (st.qid && !st.shown && R.done[st.qid]) delete st.pq; // question déjà corrigée : plus de réponses
     return Object.assign({}, st, extra, {board: board(st)});
@@ -97,13 +96,14 @@ const ALRemote = (() => {
       const p = R.players[id], st = state(); if (!p || !st) return;
       if (st.m === 'batch') {
         if (!st.shown && st.qs.some(q => q.id === m.q)) { p.B = p.B || {}; if (!(m.q in p.B)) { p.B[m.q] = m.k; sync(); } }
-      } else if (st.pq && !st.shown && m.q === st.qid && p.k !== st.qid) { p.k = st.qid; p.a = m.k; p.r = false; p.t = Date.now(); sync(); }
+      } else if (st.pq && !st.shown && m.q === st.qid && p.k !== st.qid) { p.k = st.qid; p.a = m.k; p.r = false; sync(); }
     }
   }
 
   // sons : la télé les joue (le téléphone reste muet) ; en cours, le prof entend aussi, et les élèves
   const realSay = say, realStop = stopAudio;
   say = (text, opts) => {
+    if (window.MUTE) return Promise.resolve();
     if (R.on && R.room) R.room.send('s', {k: text.startsWith('q:') ? text : fnv(normT(text)), t: text, r: S.set.rate || 1});
     return realSay(text, opts);
   };
@@ -119,7 +119,7 @@ const ALRemote = (() => {
     if (!room) { R.cours = false; if (!opts.quiet) toast('Impossible de joindre le relais : vérifie internet'); return false; }
     await new Promise(r => setTimeout(r, 1200)); // le relais renvoie l'écran gardé s'il y en a un
     if (R.other) { room.mq.close(); R.other = null; R.cours = false; toast('🎓 Un autre prof anime déjà ce salon : il était là le premier'); return false; }
-    Object.assign(R, {on: true, room, tvAt: 0, players: {}, done: {}, last: '', hb: Date.now()});
+    Object.assign(R, {on: true, room, tvAt: 0, players: {}, done: {}, last: '', hb: Date.now(), max: 0});
     try { localStorage.setItem('alif_tvcode', code); } catch (e) {}
     AU.muted = !R.cours; style();
     clearInterval(R.timer); R.timer = setInterval(() => { R.hb = Date.now(); R.last = ''; sync(); }, 5000);
@@ -148,5 +148,6 @@ const ALRemote = (() => {
     list: () => Object.values(R.players).sort((a, b) => b.s - a.s),
     get results() { return R.res; },
     get on() { return R.on; }, get cours() { return R.cours; }, get code() { return R.room ? R.room.code : ''; },
+    get max() { return R.max; },
     get count() { return Object.keys(R.players).length; }};
 })();
