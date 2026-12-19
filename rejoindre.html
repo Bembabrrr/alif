@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alif · Rejoindre</title>
+<style>
+body{margin:0;min-height:100vh;background:#082e25;color:#f4ecd8;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;box-sizing:border-box}
+h1{color:#e0b862;letter-spacing:.2em;margin:0}
+a{display:block;width:100%;max-width:340px;box-sizing:border-box;padding:16px;border-radius:16px;background:#e0b862;color:#10261f;font-weight:700;text-decoration:none;font-size:18px}
+a.sec{background:transparent;color:#f4ecd8;border:2px solid #e0b862}
+b{font:700 34px monospace;letter-spacing:.2em;color:#e0b862}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>ALIF</h1>
+<p id="msg">Ouverture de l’appli…</p>
+<b id="code"></b>
+<a id="app" hidden>Ouvrir dans l’appli Alif</a>
+<a id="web" class="sec" hidden>Jouer dans le navigateur</a>
+<script>
+const code = location.hash.slice(1).replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase();
+const webUrl = 'jouer.html#' + code;
+document.getElementById('code').textContent = code;
+document.getElementById('web').href = webUrl;
+const android = /Android/i.test(navigator.userAgent);
+if (!code) { location.replace('jouer.html'); }
+else if (!android) location.replace(webUrl);          // iPhone, ordinateur : pas d'appli, on joue dans la page
+else {
+  const a = document.getElementById('app');
+  a.href = 'alif://join/' + code;
+  location.href = a.href;                              // essaie d'ouvrir l'appli tout seul
+  setTimeout(() => {                                   // toujours là : l'appli n'est pas installée ou le navigateur a bloqué
+    document.getElementById('msg').textContent = 'Touche le bouton pour ouvrir l’appli Alif';
+    a.hidden = false; document.getElementById('web').hidden = false;
+  }, 1500);
+}
+</script>
+</body>
+</html>
