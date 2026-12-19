@@ -34,6 +34,12 @@ css.textContent = `
 #tv .forms small{display:block;direction:ltr;font-size:.55em;color:var(--mut);padding-bottom:.4em}
 #tv .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:2vh 2vw}
 #tv .grid>div{background:var(--card);border:3px solid var(--line);border-radius:3vh;padding:.2em .8em;min-width:20vw}
+#tv .rain{position:relative;height:38vh;overflow:hidden;margin:1vh auto;width:80%;border-radius:3vh;background:rgba(0,0,0,.18)}
+#tv .rain .drop{position:absolute;top:0;font-size:1.3em;line-height:1.3;transform:translateX(-50%);animation:rfall 6s linear infinite;border:3px solid transparent;border-radius:2vh;padding:0 .4em}
+@keyframes rfall{from{top:-45%}to{top:100%}}
+#tv .tvl{display:inline-flex;flex-direction:column;align-items:center;margin:0 1.4vw}
+#tv .tvl small{font-size:.32em;color:var(--mut);line-height:1.2}
+#tv.hideL .hl{visibility:hidden}
 #tv .ans{visibility:hidden}
 #tv .shown .ans{visibility:visible}
 #tv .shown .ok{border-color:var(--ok);background:var(--okl)}
@@ -111,28 +117,32 @@ function qPlayers(q) {
     o: q.opts.map(o => ({t: o.t, c: (o.ar ? 'ar ' : '') + (o.qr ? 'qr' : '')}))}};
   if (q.type === 'tap') {
     const U = units(q.word), sol = U.map((u, i) => i).filter(i => q.tset.includes(U[i].b));
-    return {sol, pq: {t: 'tap', p: 'Touche ' + (q.tset.length > 1 && q.name.id === 'ta' ? 'les ت et ة' : 'le ' + esc(q.name.fr) + ' <span class="ar" style="font-size:26px">' + q.name.ar + '</span>') + ' dans ce mot', html: wordSpans(q.word)}};
+    return {sol, pq: {t: 'tap', p: tapWho(q, 'Touche') + ' dans ce mot', html: wordSpans(q.word)}};
   }
   if (q.type === 'build') {
     const target = [...strip(q.word)].filter(isLetter), split = q.mode === 'split';
     const pool = shuffle(target.concat(pick(L.map(l => l.ar).filter(c => !target.includes(c)), 2)));
-    return {sol: target.join(''), pq: {t: 'build', sp: split, p: split ? 'Détache les lettres de ce mot, dans l’ordre (on commence à droite !)' : 'Construis le mot : « ' + q.meaning + ' »', w: split ? q.word : '', pool, n: target.length}};
+    return {sol: target.join(''), pq: {t: 'build', nm: tnMap(pool), sp: split, p: split ? 'Détache les lettres de ce mot, dans l’ordre (on commence à droite !)' : 'Construis le mot : « ' + q.meaning + ' »', w: split ? q.word : '', pool, n: target.length}};
   }
   if (q.type === 'match') return {sol: null, pq: {t: 'match', p: q.prompt,
     L: shuffle(q.pairs.map((p, i) => ({t: p[0], ar: !!p[2], i}))), R: shuffle(q.pairs.map((p, i) => ({t: p[1], ar: !!p[3], i})))}};
   const pool = shuffle(q.seq.map((l, i) => ({a: l.ar, i})));
-  return {sol: q.seq.map(l => l.ar).join(' '), pq: {t: 'order', p: 'Remets ces lettres dans l’ordre de l’alphabet (la première à droite)', pool: pool.map(x => x.a), ids: pool.map(x => x.i), n: pool.length}};
+  return {sol: q.seq.map(l => l.ar).join(' '), pq: {t: 'order', nm: tnMap(pool.map(x => x.a)), p: 'Remets ces lettres dans l’ordre de l’alphabet (la première à droite)', pool: pool.map(x => x.a), ids: pool.map(x => x.i), n: pool.length}};
 }
 // La réponse d'un joueur est-elle bonne ? (pour la diapo en cours)
 window.TVCheck = (a, qid) => {
   const sl = T.deck && (qid ? T.deck.find(s => s.qid === qid) : T.deck[T.i]); if (!sl || !sl.pq) return false;
   const p = sl.pq, s = sl.sol;
-  if (p.t === 'mcq') return a === s;
+  if (p.t === 'mcq' || p.t === 'rain') return a === s;
   if (p.t === 'tap') return Array.isArray(a) && JSON.stringify(a.map(Number).sort((x, y) => x - y)) === JSON.stringify(s);
   if (p.t === 'build') return a === s;
   if (p.t === 'match') return !!a && a.d === p.L.length && a.e <= 1;
   return Array.isArray(a) && a.length === p.n && a.every((k, j) => p.ids[k] === j);
 };
+// Une lettre sur la télé, avec son nom et sa phonétique dessous
+const tvTile = c => { const l = LBYCH[c]; return `<span class="tvl"><span class="ar">${c}</span>${l ? `<small>${esc(l.fr)}${S.set.hidepr ? '' : ' · ' + esc(PHON[l.id].split(' (')[0])}</small>` : ''}</span>`; };
+// nom + phonétique de chaque lettre d'une liste, pour les tuiles des joueurs
+const tnMap = cs => Object.fromEntries([...new Set(cs)].map(c => { const l = LBYCH[c]; return [c, l ? l.fr + (S.set.hidepr ? '' : ' · ' + PHON[l.id].split(' (')[0]) : '']; }));
 function qSlide(q) { return Object.assign(qSlide0(q), qPlayers(q)); }
 function qSlide0(q) {
   if (q.type === 'mcq') {
@@ -144,15 +154,15 @@ function qSlide0(q) {
   }
   if (q.type === 'tap') {
     const has = u => q.tset.includes(u.b), n = units(q.word).filter(has).length;
-    return {rep: 1, s: [q.word], as: q.word, h: `<div>Trouvez <b>${esc(q.name.fr)}</b> <span class="ar gold">${q.name.ar}</span> dans ce mot</div>
+    return {rep: 1, s: [q.word], as: q.word, h: `<div>${tapWho(q, 'Trouvez')} dans ce mot</div>
       <div class="word ar xl">${wordSpans(q.word, {cls: (i, u) => has(u) ? 'mark' : ''})}</div>
       <div class="ans">${n ? `Il y en a <b>${n}</b>` : 'Il n’y en a pas !'}</div>`};
   }
   if (q.type === 'build') {
     const letters = [...strip(q.word)].filter(isLetter), split = q.mode === 'split';
     return {rep: 1, s: split ? [] : [q.word], as: q.word, h: split
-      ? `<div>Quelles lettres voyez-vous, dans l’ordre ?</div>${big(q.word)}<div class="ans ar lg gold">${letters.join(' · ')}</div>`
-      : `<div>Formez le mot « <b>${esc(q.meaning)}</b> »</div><div class="ar lg">${shuffle(letters).join(' · ')}</div><div class="ans ar xl gold">${esc(q.word)}</div>`};
+      ? `<div>Quelles lettres voyez-vous, dans l’ordre ?</div>${big(q.word)}<div class="ans ar lg gold">${letters.map(tvTile).join('')}</div>`
+      : `<div>Formez le mot « <b>${esc(q.meaning)}</b> »</div><div class="ar lg hl">${shuffle(letters).map(tvTile).join('')}</div><div class="ans ar xl gold">${esc(q.word)}</div>`};
   }
   if (q.type === 'match') {
     const right = shuffle(q.pairs.map(p => p[1]));
@@ -184,18 +194,18 @@ function exoDeck(it) {
 const quranSlides = s => s.v.map((v, i) => ({s: [v[3] ? 'q:' + v[3] : v[0]], h: `<div class="qr ${v[0].length < 40 ? 'lg' : 'md'}">${esc(v[0])}</div>
   <div class="gold"><i>${esc(v[1])}</i></div><div class="sub">${esc(v[2])}</div>`}));
 
-// Pluie de lettres en multijoueur : la télé dit une lettre, les joueurs la touchent le plus vite possible (+1 bonus au plus rapide)
+// Pluie de lettres en multijoueur : la télé dit une lettre, les lettres tombent, les joueurs touchent la bonne sur leur téléphone
 function rainSlides(n) {
   const out = [];
   for (let r = 0; r < n; r++) {
     const k = Math.min(5, 3 + Math.floor(r / 3)), ls = pick(LP(), k), t = ls[rnd(k)];
-    out.push({rep: 1, s: [t.arName], as: t.arName, fast: 1, sol: ls.indexOf(t),
-      pq: {t: 'mcq', p: '🌧️ Écoute la lettre et touche-la vite !', au: true, big: '', bc: 'ar', html: '', two: false, o: ls.map(l => ({t: l.ar, c: 'ar'}))},
-      h: `<div>🌧️ Quelle lettre entend-on ? <small>(le plus rapide gagne un bonus)</small></div><div class="lg">🔊</div>${grid(ls.map(l => `<div class="${l === t ? 'ok' : ''} ar md">${l.ar}</div>`))}<div class="ans sub">${esc(t.fr)} ${t.ar}</div>`});
+    out.push({rep: 1, s: [t.arName], as: t.arName, sol: ls.indexOf(t),
+      pq: {t: 'rain', p: '🌧️ Une lettre est annoncée : écoute, puis touche-la dans la pluie !', au: true, o: ls.map(l => ({t: l.ar, c: 'ar'}))},
+      h: `<div>🌧️ Écoutez : quelle lettre est annoncée ?</div><div class="lg">🔊</div><div class="rain">${ls.map((l, i) => `<span class="drop ar ${l === t ? 'ok' : ''}" style="left:${(i + .5) / k * 100}%;animation-delay:${(i * 1.1).toFixed(1)}s">${l.ar}</span>`).join('')}</div><div class="ans sub">${esc(t.fr)} ${t.ar}</div>`});
   }
   return out;
 }
-// Paires en multijoueur : chaque joueur relie les paires sur son téléphone (+1 bonus au plus rapide sans faute)
+// Paires en multijoueur : chaque joueur relie les paires sur son téléphone
 function pairSlides(n) {
   const out = [];
   for (let r = 0; r < n; r++) {
@@ -203,7 +213,7 @@ function pairSlides(n) {
     const forme = r % 2 && ls.every(l => l.join);
     const pairs = ls.map(l => { const p = 1 + rnd(3); return forme ? [l.ar, form(l, p), true, true] : [l.ar, l.fr, true, false]; });
     const s = qSlide(qMatch(pairs, forme ? 'Relie chaque lettre à l’une de ses formes' : 'Relie chaque lettre à son nom'));
-    s.fast = 1; out.push(s);
+    out.push(s);
   }
   return out;
 }
@@ -233,13 +243,14 @@ const lettersMenu = () => ({title: 'Les lettres', items: [
   ['بَا', 'Voyelles longues', 'bâ, bî, boû', () => play('Voyelles longues', L.slice(1).map(l => sylSlide(l, 1)))]
 ]});
 const gamesMenu = () => ({title: 'Jeux en famille' + (plActive() ? ' · ' + plActive().n : ''), items: [
-  ['🌧️', 'Pluie de lettres', 'Chacun sur son téléphone · le plus rapide gagne', () => play('Pluie de lettres', rainSlides(10))],
-  ['🔗', 'Jeu des paires', 'Relie les paires · le plus rapide gagne', () => play('Jeu des paires', pairSlides(6))],
+  ['🌧️', 'Pluie de lettres', 'Les lettres tombent · touche la bonne sur ton téléphone', () => play('Pluie de lettres', rainSlides(10))],
+  ['🔗', 'Jeu des paires', 'Chacun relie les paires sur son téléphone', () => play('Jeu des paires', pairSlides(6))],
   ['؟', 'Quelle est cette lettre ?', '', () => play('Quelle est cette lettre ?', quizSlides(LP().map(l => qLetterName(l, LP()))))],
   ['👂', 'Écoute et trouve', '', () => play('Écoute et trouve', quizSlides(LP().map(l => qLetterAudio(l, LP()))))],
   ['✓✗', 'Vrai ou faux', '', () => play('Vrai ou faux', vfSlides(12))],
   ['ٮ', 'Les points', 'Les lettres jumelles', () => play('Les points', capture(pointsGame).map(qSlide))],
-  ['🔨', 'Construis le mot', '', () => play('Construis le mot', capture(buildGame).map(qSlide))],
+  ['🔨', 'Construis le mot', 'Assemble les lettres', () => play('Construis le mot', capture(buildGame).map(qSlide))],
+  ['✂️', 'Déconstruis le mot', 'Détache les lettres', () => play('Déconstruis le mot', capture(deconGame).map(qSlide))],
   ['أ ب', 'L’ordre de l’alphabet', '', () => play('L’ordre de l’alphabet', capture(ordreGame).map(qSlide))],
   ['☪', 'Quiz du Coran', 'Une sourate au hasard', () => { const s = pick(D.QURAN, 1)[0]; play('Quiz : ' + s.title, capture(() => quranQuiz(s.id)).map(qSlide)); }]
 ]});
@@ -280,7 +291,7 @@ function play0(title, deck, batch) {
   }
   root().innerHTML = `<div class="tvtop"><b>${esc(title)}</b><span id="tvN"></span><button class="tvx" data-tv="back">‹ Retour</button></div>
     <div class="stage" id="tvS"></div>
-    <div class="bar2"><button data-tv="prev" id="tvP">◀</button><button data-tv="say" id="tvSay">🔊</button><button data-tv="auto" id="tvA">▶ Lecture auto</button><button class="go" data-tv="next" id="tvNx"></button></div>${turnHint}`;
+    <div class="bar2"><button data-tv="prev" id="tvP">◀</button><button data-tv="say" id="tvSay">🔊</button><button data-tv="auto" id="tvA">▶ Lecture auto</button><button data-tv="hl" id="tvHL" title="Cacher ou montrer les lettres du mot à construire">👁 Lettres</button><button class="go" data-tv="next" id="tvNx"></button></div>${turnHint}`;
   show(0);
 }
 // réduit le texte tant que la diapo dépasse
@@ -295,6 +306,8 @@ function buttons() {
   $('#tvNx').textContent = sl.rep && !shown ? 'Réponse' : T.i === T.deck.length - 1 ? 'Terminer ✓' : 'Suivant ▶';
   $('#tvP').disabled = !T.i;
   $('#tvSay').disabled = !(sl.s.length || (shown && sl.as));
+  const hasHL = /class="[^"]*\bhl\b/.test(sl.h); $('#tvHL').disabled = !hasHL; $('#tvHL').classList.toggle('on', !!T.hideL); $('#tvHL').textContent = T.hideL ? '🙈 Lettres cachées' : '👁 Lettres';
+  root().classList.toggle('hideL', !!T.hideL);
   $('#tvA').classList.toggle('on', T.auto);
   $('#tvA').textContent = T.auto ? '❚❚ Pause' : '▶ Lecture auto';
   ALRemote.sync();
@@ -336,7 +349,7 @@ function batchView() {
   if (!T.bShown) box.innerHTML = `<div style="font-size:56px">✍️</div><b>Les élèves font l’exercice</b><div class="gold" id="tvCnt" style="font-size:1.2em;margin-top:14px"></div><div class="small mut" style="margin-top:10px">Chacun va à son rythme.<br>Appuie sur « Tout révéler » pour corriger.</div>`;
   else {
     const r = ALRemote.results || {stats: [], n: 0, total: T.deck.length}, rk = ALRemote.list().slice(0, 6);
-    box.innerHTML = `<b>Résultats</b><div class="small" style="margin:10px auto;max-width:420px;text-align:left">${rk.map((p, i) => `<div>${i + 1}. ${esc(p.n)} · ${p.c || 0}/${r.total} bonnes · ${p.s} pts</div>`).join('') || 'Aucun élève'}</div>
+    box.innerHTML = `<b>Résultats</b><div class="small" style="margin:10px auto;max-width:420px;text-align:left">${rk.map((p, i) => `<div>${i + 1}. ${esc(p.n)} · ${p.c || 0}/${r.total} bonnes · total ${p.s}${ALRemote.max ? ' / ' + ALRemote.max : ''} pts</div>`).join('') || 'Aucun élève'}</div>
       <div class="small mut">Réussite par question :<br>${r.stats.map((x, j) => `Q${j + 1} ${r.n ? Math.round(x / r.n * 100) : 0} %`).join(' · ')}</div>`;
   }
   const b = $('#tvNx'); if (b) b.textContent = T.bShown ? 'Terminer l’exercice ✓' : 'Tout révéler ▶';
@@ -354,8 +367,8 @@ window.TVState = () => {
     return st;
   }
   const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
-  const st = {m: 'slide', title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
-  if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (sl.fast) st.fast = 1; if (st.shown) st.sol = sl.sol; }
+  const st = {m: 'slide', hl: T.hideL ? 1 : 0, title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
+  if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (st.shown) st.sol = sl.sol; }
   return st;
 };
 
@@ -377,7 +390,7 @@ function back() {
 /* ----- Cours : liste des élèves, QR, fin du cours ----- */
 const ansText = (pq, a) => {
   if (!pq) return '';
-  if (pq.t === 'mcq') return pq.o[a] ? pq.o[a].t : '';
+  if (pq.t === 'mcq' || pq.t === 'rain') return pq.o[a] ? pq.o[a].t : '';
   if (pq.t === 'build') return String(a);
   if (pq.t === 'tap') return Array.isArray(a) ? (a.length ? a.length + ' lettre' + (a.length > 1 ? 's' : '') : 'aucune') : '';
   if (pq.t === 'match') return a && a.e != null ? a.e + ' erreur' + (a.e > 1 ? 's' : '') : '';
@@ -401,7 +414,7 @@ window.crsRoster = () => {
   const code = ALRemote.code; if (!code) return;
   const m = modal(`<div id="crsR"><h2 style="margin:0 0 6px">🎓 Ton cours</h2>
     <div class="small">Les élèves scannent ce QR code, ou ouvrent<br><b>bembabrrr.github.io/alif/jouer.html</b><br>et tapent le code.</div>
-    <img src="${qrUrl(ALNet.WEB + 'jouer.html#' + code)}" style="width:190px;height:190px;image-rendering:pixelated;border-radius:12px;display:block;margin:10px auto" alt="QR code">
+    <img src="${qrUrl(ALNet.WEB + 'rejoindre.html#' + code)}" style="width:190px;height:190px;image-rendering:pixelated;border-radius:12px;display:block;margin:10px auto" alt="QR code">
     <div style="font:700 32px monospace;letter-spacing:.2em;text-align:center;color:var(--gold)">${esc(code)}</div>
     <h3 style="margin:14px 0 4px">Élèves</h3><div id="crsL"></div>
     <button class="btn big sec" id="crsX" style="margin-top:12px">Fermer</button><button class="btn big" id="crsEnd" style="margin-top:10px">Terminer le cours</button></div>`);
@@ -411,7 +424,7 @@ window.crsRoster = () => {
   $('#crsEnd', m).onclick = () => { m.remove(); endCours(); };
 };
 function rankHTML(rk) {
-  return rk.length ? rk.map((p, i) => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="width:26px">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><b style="flex:1">${esc(p.n)}</b><b class="gold">${p.s} pt${p.s > 1 ? 's' : ''}</b></div>`).join('') : '<p class="mut small">Aucun élève n’a rejoint.</p>';
+  return rk.length ? rk.map((p, i) => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="width:26px">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><b style="flex:1">${esc(p.n)}</b><b class="gold">${p.s}${ALRemote.max ? ' / ' + ALRemote.max : ''} pt${p.s > 1 ? 's' : ''}</b></div>`).join('') : '<p class="mut small">Aucun élève n’a rejoint.</p>';
 }
 function endCours() {
   const m = modal(`<h2 style="margin:0 0 8px">🎓 Terminer le cours ?</h2>${rankHTML(ALRemote.list())}
@@ -441,6 +454,7 @@ function open(remote, crs) {
     else if (a === 'back') back();
     else if (a === 'item') T.menus[T.menus.length - 1].items[+b.dataset.k][3]();
     else if (a === 'breveal') { if (!T.bShown) { T.bShown = true; ALRemote.sync(); fx('ok'); batchView(); } else showMenu(); }
+    else if (a === 'hl') { T.hideL = !T.hideL; buttons(); }
     else if (a === 'prev') show(T.i - 1);
     else if (a === 'say') { const sl = T.deck[T.i], shown = $('#tvS>div').classList.contains('shown'); T.auto = false; halt(); buttons(); playList(shown && sl.as ? [sl.as] : sl.s, T.tok); }
     else if (a === 'auto') { T.auto = !T.auto; halt(); buttons(); if (T.auto) autoStep(T.tok); }
