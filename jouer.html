@@ -122,7 +122,7 @@ function head() {
 /* ----- les types d'exercices (même présentation que dans l'appli) ----- */
 const ex = {};
 ex.mcq = (b, p, a, sol, shown) => {
-  b.innerHTML = `<div class="prompt">${esc(p.p)}</div>
+  b.innerHTML = `<div class="prompt">${esc(p.p)}${p.ph ? `<span class="pr"> (${esc(p.ph)})</span>` : ''}</div>
     ${p.au ? '<div style="text-align:center;font-size:44px">🔊<div class="mut small" style="font-size:14px">Écoute ' + (cur && cur.cours ? 'le prof' : 'la télé') + '</div></div>' : ''}
     ${p.big ? `<div class="qbig ${p.bc}">${esc(p.big)}</div>` : ''}${p.html ? `<div style="text-align:center;margin:6px 0 14px">${clean(p.html)}</div>` : ''}
     <div class="opts ${p.two ? 'two' : ''}">${p.o.map((o, i) => `<button class="opt ${o.c}" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>
@@ -213,6 +213,7 @@ function drawBatch(b) {
 }
 
 function draw() {
+  document.documentElement.classList.toggle('nonames', !!(cur && cur.nn));
   if (cur && cur.kick && cur.kick.includes(mid)) kicked = true;
   head();
   const b = $('#q');
@@ -241,6 +242,8 @@ $('#f').onsubmit = e => {
 };
 
 addEventListener('hashchange', () => location.reload());
+let kaOn = false;
+setInterval(() => { const on = !!(room && name && !kicked && !(cur && cur.m === 'end')); if (on !== kaOn) { kaOn = on; try { if (window.AN && AN.keepAlive) AN.keepAlive(on); } catch (e) {} } }, 1500);
 if (window.AN) $('#pw').insertAdjacentHTML('beforeend', '<p style="margin-top:24px"><a href="index.html" style="color:var(--gold,#e0b862)">← Retour à Alif</a></p>');
 (async () => {
   if (!ALNet.codeOk(code)) {
