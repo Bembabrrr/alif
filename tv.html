@@ -85,7 +85,7 @@ function fit() {
 }
 function board(list) {
   const b = $('#x-board'); b.hidden = !list.length;
-  b.innerHTML = list.map(p => `<span class="${p.ok ? 'ok' : p.a ? 'a' : ''}">${esc(p.n)} · ${+p.s}${p.b ? ' ⚡' : ''}</span>`).join('');
+  b.innerHTML = list.map(p => `<span class="${p.ok ? 'ok' : p.a ? 'a' : ''}">${esc(p.n)} · ${+p.s}${p.m ? ' / ' + +p.m : ''}</span>`).join('');
 }
 let lastKey = '';
 function show(st) {
@@ -105,6 +105,7 @@ function show(st) {
     lastKey = st.k;
     tv.innerHTML = `<div class="tvtop"><b>${esc(st.title)}</b><span>${esc(st.n)}</span></div><div class="stage"><div class="pop">${ALNet.clean(st.h)}</div></div>`;
   }
+  tv.classList.toggle('hideL', !!st.hl);
   const d = $('#tv .stage>div'); d.classList.toggle('shown', !!st.shown);
   fit(); if (document.fonts) document.fonts.ready.then(fit);
 }
@@ -132,7 +133,7 @@ async function boot() {
   try { localStorage.setItem('alif_room', code); } catch (e) {}
   $('#x-code').textContent = code;
   $('#x-qr').src = qrUrl(page('lien.html') + '#' + code);
-  $('#x-pqr').src = qrUrl(page('jouer.html') + '#' + code);
+  $('#x-pqr').src = qrUrl(page('rejoindre.html') + '#' + code);
   $('#x-st').textContent = 'En attente du téléphone…';
   const hello = () => room.send('c', {t: 'tv', c: cssGot ? 0 : 1});
   hello(); setInterval(hello, 5000);
