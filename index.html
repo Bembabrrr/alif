@@ -180,8 +180,10 @@ table.alpha tr:active{background:var(--gl)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
 .lt{width:62px;height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:36px;line-height:1}
 .lt.used{opacity:.25;pointer-events:none}
-#muteFab{position:fixed;z-index:60;right:12px;top:calc(var(--sat,0px) + 10px);width:44px;height:44px;border-radius:50%;border:2px solid var(--gold,var(--g));background:var(--card);color:inherit;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25)}#muteFab.off{background:var(--ko,#d9534f);border-color:var(--ko,#d9534f)}
-body.mfab #session .top{padding-right:68px}body.mfab #tv .tvtop{padding-right:56px}
+#muteFab{position:fixed;z-index:60;right:12px;top:calc(var(--sat,0px) + 10px);width:44px;height:44px;border-radius:50%;border:2px solid var(--gold,var(--g));background:var(--card);color:inherit;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25)}#nameFab{position:fixed;z-index:60;right:64px;top:calc(var(--sat,0px) + 10px);width:44px;height:44px;border-radius:50%;border:2px solid var(--gold,var(--g));background:var(--card);color:inherit;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25)}#nameFab.off{opacity:.55;text-decoration:line-through}
+.nonames .tn,.nonames .tvl small,.nonames .pr{display:none!important}
+#muteFab.off{background:var(--ko,#d9534f);border-color:var(--ko,#d9534f)}
+body.mfab #session .top{padding-right:120px}body.mfab #tv .tvtop{padding-right:110px}
 .lt.hasn{height:auto;min-height:66px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.lt small.tn{font:600 10px/1.15 system-ui,sans-serif;direction:ltr;color:var(--mut);margin-top:3px;max-width:60px}
 .bad-ans{color:var(--ko,#d9534f)}
 .built{min-height:96px;border-bottom:2px solid var(--line);margin:6px 0 14px;text-align:center;font-size:52px;line-height:1.8;direction:rtl}
@@ -273,6 +275,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 </div>
 <div id="session" hidden></div>
 <button id="muteFab" hidden aria-label="Couper le son">🔊</button>
+<button id="nameFab" hidden aria-label="Afficher ou cacher les noms des lettres">🏷</button>
 <script src="data.js"></script>
 <script defer src="qr.js"></script><script defer src="net.js"></script><script defer src="remote.js"></script><script defer src="tv.js"></script>
 <script>
@@ -549,15 +552,20 @@ function speakTTS(text, tok) {
 }
 // Bouton muet : le son de la voix peut donner la réponse d'un exercice
 window.MUTE = false;
+let kaOn = false;
 (() => {
   const fab = document.getElementById('muteFab'), games = ['pluie', 'paires', 'vf', 'ecoute', 'formes'];
   const paint = () => { fab.textContent = window.MUTE ? '🔇' : '🔊'; fab.classList.toggle('off', !!window.MUTE); };
   fab.onclick = () => { window.MUTE = !window.MUTE; if (window.MUTE) stopAudio(); paint(); };
+  // noms + phonétique des lettres : on choisit de les voir ou non (ils peuvent donner la réponse)
+  const nf = document.getElementById('nameFab'); window.NAMES = true;
+  nf.onclick = () => { window.NAMES = !window.NAMES; document.documentElement.classList.toggle('nonames', !window.NAMES); nf.classList.toggle('off', !window.NAMES); try { ALRemote.sync(); } catch (e) {} };
   paint();
   setInterval(() => {
     const top = stack && stack[stack.length - 1], sess = !document.getElementById('session').hidden, tv = !!document.getElementById('tv');
     const on = sess || tv || (top && games.includes(top.name));
-    fab.hidden = !on; document.body.classList.toggle('mfab', !!on);
+    fab.hidden = !on; nf.hidden = !on; document.body.classList.toggle('mfab', !!on);
+    const rm = !!(window.ALRemote && ALRemote.on); if (rm !== kaOn) { kaOn = rm; try { if (window.AN && AN.keepAlive) AN.keepAlive(rm); } catch (e) {} }
   }, 300);
 })();
 // petits bruitages
@@ -680,7 +688,7 @@ const nameTxt = l => l.fr + (S.set.hidepr ? '' : ' (' + phShort(l) + ')');
 const LBYCH = {}; L.forEach(l => LBYCH[l.ar] = l);
 Object.assign(LBYCH, {'أ': LID.alif, 'إ': LID.alif, 'آ': LID.alif, 'ٱ': LID.alif, 'ى': LID.ya, 'ئ': LID.ya, 'ة': LID.ta, 'ؤ': LID.waw});
 const tileName = ch => { const l = LBYCH[ch]; return l ? `<small class="tn">${esc(l.fr)}<span class="pr"> · ${esc(PHON[l.id].split(' (')[0])}</span></small>` : ''; };
-function qLetterFromName(l, pool) { return mcq({prompt: `Où est la lettre « ${nameTxt(l)} » ?`, opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1}); }
+function qLetterFromName(l, pool) { return mcq({prompt: `Où est la lettre « ${l.fr} » ?`, ph: S.set.hidepr ? '' : phShort(l), opts: optsFrom(l.ar, pick(pool.filter(x => x !== l), 3).map(x => x.ar), 1), say: l.arName, letter: l.id, two: 1}); }
 function qForm(l, pool) { const p = 1 + rnd(3); const f = form(l, p); return mcq({prompt: `Cette forme (${POS[p].toLowerCase()}) appartient à quelle lettre ?`, big: f, bigAr: 1, opts: optsFrom(l.fr, pick(pool.filter(x => x !== l), 3).map(x => x.fr)), say: l.arName, letter: l.id}); }
 function qSyl(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const right = sylTr(l, v, long); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => sylTr(l, x, long)).concat([sylTr(l, v, !long)]); return mcq({prompt: 'Comment se lit cette syllabe ?', big: s, bigAr: 1, opts: optsFrom(right, wr), say: s, letter: l.id}); }
 function qSylAudio(l, long) { const v = 'aiu'[rnd(3)]; const s = long ? sylLong(l, v) : syl(l, v); const wr = ['a', 'i', 'u'].filter(x => x !== v).map(x => long ? sylLong(l, x) : syl(l, x)); const o = pick(L.filter(x => x !== l && x.id !== 'alif'), 1)[0]; wr.push(long ? sylLong(o, v) : syl(o, v)); return mcq({prompt: 'Écoute : quelle syllabe entends-tu ?', audio: s, opts: optsFrom(s, wr, 1), letter: l.id, two: 1}); }
@@ -964,7 +972,7 @@ function retryLast(s) {
 }
 // QCM
 function rMcq(q, b, f) {
-  b.innerHTML = `<div class="prompt">${esc(q.prompt)}</div>
+  b.innerHTML = `<div class="prompt">${esc(q.prompt)}${q.ph ? `<span class="pr"> (${esc(q.ph)})</span>` : ''}</div>
     ${q.audio ? `<div style="text-align:center;margin:12px 0 20px"><button class="say" id="qSay">🔊</button><div class="mut small" style="margin-top:6px">Touche pour réécouter</div></div>` : ''}
     ${q.big ? `<div class="qbig ${q.qr ? 'qr' : 'ar'} ${q.bigCls || ''}">${esc(q.big)}</div>` : ''}${q.html ? `<div style="text-align:center;margin:6px 0 14px">${q.html}</div>` : ''}
     <div class="opts ${q.two ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${o.ar ? 'ar' : ''} ${o.qr ? 'qr' : ''}" data-i="${i}" ${o.qr ? 'style="font-size:24px;line-height:1.9"' : ''}>${esc(o.t)}</button>`).join('')}</div>`;
