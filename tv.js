@@ -113,7 +113,7 @@ function lessonSlides(id) {
 // Une question des exercices (mcq, tap, build, match, order) → question puis réponse
 // Ce que voient et font les joueurs (pq) et la solution (sol, envoyée seulement à la révélation)
 function qPlayers(q) {
-  if (q.type === 'mcq') return {sol: q.opts.findIndex(o => o.ok), pq: {t: 'mcq', p: q.prompt, au: !!q.audio, big: q.big || '', bc: q.qr ? 'qr' : 'ar', html: q.html || '', two: !!q.two,
+  if (q.type === 'mcq') return {sol: q.opts.findIndex(o => o.ok), pq: {t: 'mcq', p: q.prompt, ph: q.ph || '', au: !!q.audio, big: q.big || '', bc: q.qr ? 'qr' : 'ar', html: q.html || '', two: !!q.two,
     o: q.opts.map(o => ({t: o.t, c: (o.ar ? 'ar ' : '') + (o.qr ? 'qr' : '')}))}};
   if (q.type === 'tap') {
     const U = units(q.word), sol = U.map((u, i) => i).filter(i => q.tset.includes(U[i].b));
@@ -147,7 +147,7 @@ function qSlide(q) { return Object.assign(qSlide0(q), qPlayers(q)); }
 function qSlide0(q) {
   if (q.type === 'mcq') {
     const s = q.audio ? [q.audio] : [];
-    return {rep: 1, s, as: q.say || q.audio, h: `<div>${esc(q.prompt)}</div>
+    return {rep: 1, s, as: q.say || q.audio, h: `<div>${esc(q.prompt)}${q.ph ? `<span class="pr"> (${esc(q.ph)})</span>` : ''}</div>
       ${q.audio ? '<div class="lg">🔊</div>' : ''}${q.big ? `<div class="${q.qr ? 'qr' : 'ar'} lg">${esc(q.big)}</div>` : ''}${q.html ? `<div class="md">${q.html}</div>` : ''}
       ${grid(q.opts.map(o => `<div class="${o.ok ? 'ok' : ''} ${o.ar ? 'ar md' : ''} ${o.qr ? 'qr' : ''}">${esc(o.t)}</div>`))}
       ${q.why ? `<div class="ans sub">${esc(q.why)}</div>` : ''}`};
@@ -226,6 +226,14 @@ function vfSlides(n) {
   });
 }
 
+// QCM d'écoute : lettres, syllabes puis mots, 4 réponses, la voix est jouée par la télé
+function listenSlides() {
+  const ls = pick(LP(), Math.min(6, LP().length)), words = READ_POOL().filter(hasVowels);
+  const qs = ls.map(l => qLetterAudio(l, LP().length >= 4 ? LP() : L));
+  pick(L.slice(1), 3).forEach(l => qs.push(qSylAudio(l, Math.random() < .5)));
+  pick(words, 3).forEach(w => qs.push(qHearWord(w, words)));
+  return qs.map(q => { q.two = 0; return qSlide(q); });
+}
 const quizSlides = qs => pick(qs, 12).map(qSlide);
 
 /* ----- Menus ----- */
@@ -246,7 +254,7 @@ const gamesMenu = () => ({title: 'Jeux en famille' + (plActive() ? ' · ' + plAc
   ['🌧️', 'Pluie de lettres', 'Les lettres tombent · touche la bonne sur ton téléphone', () => play('Pluie de lettres', rainSlides(10))],
   ['🔗', 'Jeu des paires', 'Chacun relie les paires sur son téléphone', () => play('Jeu des paires', pairSlides(6))],
   ['؟', 'Quelle est cette lettre ?', '', () => play('Quelle est cette lettre ?', quizSlides(LP().map(l => qLetterName(l, LP()))))],
-  ['👂', 'Écoute et trouve', '', () => play('Écoute et trouve', quizSlides(LP().map(l => qLetterAudio(l, LP()))))],
+  ['🎧', 'QCM d’écoute', 'La voix dit, chacun choisit sur son téléphone', () => play('QCM d’écoute', listenSlides())],
   ['✓✗', 'Vrai ou faux', '', () => play('Vrai ou faux', vfSlides(12))],
   ['ٮ', 'Les points', 'Les lettres jumelles', () => play('Les points', capture(pointsGame).map(qSlide))],
   ['🔨', 'Construis le mot', 'Assemble les lettres', () => play('Construis le mot', capture(buildGame).map(qSlide))],
@@ -362,12 +370,12 @@ window.TVState = () => {
     return {m: 'menu', title: m.title, items: m.items.map(([ic, t, s]) => [ic, t, s])};
   }
   if (T.batch) {
-    const st = {m: 'batch', title: T.title, k: T.serial + '.b', n: T.deck.length + ' questions', qs: T.deck.map(sl => ({id: sl.qid, pq: sl.pq})), shown: !!T.bShown};
+    const st = {m: 'batch', nn: window.NAMES === false ? 1 : 0, title: T.title, k: T.serial + '.b', n: T.deck.length + ' questions', qs: T.deck.map(sl => ({id: sl.qid, pq: sl.pq})), shown: !!T.bShown};
     if (T.bShown) st.sols = T.deck.map(sl => sl.sol);
     return st;
   }
   const sl = T.deck[T.i], el = $('#tvS>div'); if (!el) return null;
-  const st = {m: 'slide', hl: T.hideL ? 1 : 0, title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
+  const st = {m: 'slide', hl: T.hideL ? 1 : 0, nn: window.NAMES === false ? 1 : 0, title: T.title, n: `${T.i + 1} / ${T.deck.length}`, k: T.serial + '.' + T.i, h: sl.h, shown: el.classList.contains('shown')};
   if (sl.pq) { st.qid = st.k; st.pq = sl.pq; if (st.shown) st.sol = sl.sol; }
   return st;
 };
